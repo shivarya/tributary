@@ -1707,5 +1707,9 @@
   "Not a link": "To nie jest link",
   "Already in the list": "Już na liście",
   "No links found in the file": "Nie znaleziono linków w pliku",
-  "Line {line}": "Wiersz {line}"
+  "Line {line}": "Wiersz {line}",
+  "Waiting for the browser extension…": "Oczekiwanie na rozszerzenie przeglądarki…",
+  "Start the same download again in the browser tab Prism opened.": "Rozpocznij to samo pobieranie ponownie w karcie otwartej przez Prism.",
+  "Checking the new download address…": "Sprawdzanie nowego adresu pobierania…",
+  "Browser refresh was unavailable or could not verify the file. Paste a new address to continue.": "Odświeżenie przez przeglądarkę było niedostępne lub nie udało się zweryfikować pliku. Wklej nowy adres, aby kontynuować."
 }

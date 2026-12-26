@@ -1635,5 +1635,9 @@
   "Not a link": "不是連結",
   "Already in the list": "已在清單中",
   "No links found in the file": "檔案中找不到連結",
-  "Line {line}": "第 {line} 行"
+  "Line {line}": "第 {line} 行",
+  "Waiting for the browser extension…": "正在等待瀏覽器擴充功能…",
+  "Start the same download again in the browser tab Prism opened.": "請在 Prism 開啟的瀏覽器分頁中再次開始同一個下載。",
+  "Checking the new download address…": "正在檢查新的下載位址…",
+  "Browser refresh was unavailable or could not verify the file. Paste a new address to continue.": "瀏覽器更新無法使用，或無法驗證檔案。請貼上新的位址以繼續。"
 }

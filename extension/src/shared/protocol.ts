@@ -289,7 +289,10 @@ export type AppRequest =
   | ProbeStreamRequest
   | StatusRequest
   | OpenRequest
-  | { type: 'hostPing' };
+  | { type: 'hostPing' }
+  | { type: 'refreshOpen'; token: string; browserClaim: string; incognito: boolean }
+  | { type: 'refreshCancel'; token: string; browserClaim: string; incognito: boolean }
+  | (Omit<DownloadRequest, 'type'> & { type: 'refreshDownload'; token: string; browserClaim: string });
 
 export interface ReplyMap {
   browserMedia: OkReply & { session?: string; ready?: boolean };
@@ -302,4 +305,7 @@ export interface ReplyMap {
   status: StatusReply;
   open: OkReply;
   hostPing: HostPingReply;
+  refreshOpen: OkReply & { pageUrl?: string };
+  refreshCancel: OkReply;
+  refreshDownload: OkReply & { matched?: boolean; accepted?: boolean };
 }
