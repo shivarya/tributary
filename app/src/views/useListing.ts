@@ -1,5 +1,6 @@
 import { useShallow } from "zustand/react/shallow";
 import { type ColumnFilters, hasColumnFilters, matchesColumnFilters } from "../lib/columnFilters";
+import { buildRows } from "../lib/groups";
 import { t } from "../lib/i18n";
 import { displayName, matchesFilter } from "../lib/present";
 import { type AppState, useApp, visibleItems } from "../lib/store";
@@ -17,6 +18,17 @@ export function listIds(s: AppState, filter: StatusFilter, columnFilters?: Colum
   if (!columnFiltersEnabled || !hasColumnFilters(columnFilters)) return filtered.map((i) => i.id);
   const now = Date.now();
   return filtered.filter((i) => matchesColumnFilters(i, s.progress[i.id], columnFilters!, now)).map((i) => i.id);
+}
+
+/** Keys of the groups the list shows (`lib/groups.ts`), open or not. */
+export function listGroupKeys(s: AppState, filter: StatusFilter, columnFilters?: ColumnFilters): string[] {
+  const a = s.settings?.appearance;
+  const rows = buildRows(listIds(s, filter, columnFilters, a?.columnFilters ?? true), (id) => s.items[id]?.fileName ?? "", {
+    similar: a?.groupSimilar ?? false,
+    custom: a?.customGroups ?? [],
+    open: new Set(),
+  });
+  return rows.filter((r) => r.kind === "group").map((r) => r.key);
 }
 
 /** A finished download whose file is no longer where it was saved (#225). */

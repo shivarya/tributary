@@ -245,6 +245,14 @@ export interface ProxyProfile {
 }
 export type ColumnFilterPersistence = "view" | "session" | "remember";
 
+/** A group of downloads the user made in the list (`settings::CustomGroup`). */
+export interface CustomGroup {
+  id: string;
+  name: string;
+  /** The downloads in it, by id. */
+  items: string[];
+}
+
 export interface Settings {
   general: {
     launchAtStartup: boolean;
@@ -312,6 +320,10 @@ export interface Settings {
     columnFilters?: boolean;
     /** How long active column filters stay applied. */
     columnFilterPersistence?: ColumnFilterPersistence;
+    /** Downloads with nearly the same name show as one row that opens (see `lib/groups.ts`). */
+    groupSimilar?: boolean;
+    /** Groups the user made in the list, shown whether or not `groupSimilar` is on. */
+    customGroups?: CustomGroup[];
   };
   downloads: {
     secondaryAction: SecondaryDownloadAction;

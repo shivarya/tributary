@@ -25,7 +25,9 @@ export type Dialog =
   | { kind: "redownload"; ids: string[] }
   | { kind: "archivePassword"; id: string }
   | { kind: "newQueue"; ids: string[] }
-  | ({ kind: "importSkipped" } & import("./api").ImportReport);
+  | ({ kind: "importSkipped" } & import("./api").ImportReport)
+  /** Put `ids` into a new group of the user's, or rename the group `groupId`. */
+  | { kind: "group"; ids: string[]; groupId?: string };
 
 export type MenuEntry =
   | {
@@ -95,10 +97,12 @@ interface Persisted {
   /** The sidebar as a narrow icon rail (#239). */
   sidebarCollapsed: boolean;
   widths: Partial<Record<ColumnKey, number>>;
+  /** Groups shown open in the list, by row key (`lib/groups.ts`); the others show closed. */
+  openGroups: string[];
 }
 
 function load(): Persisted {
-  const fallback: Persisted = { bottomOpen: true, bottomTab: "connections", bottomHeight: 248, sidebarCollapsed: false, widths: {} };
+  const fallback: Persisted = { bottomOpen: true, bottomTab: "connections", bottomHeight: 248, sidebarCollapsed: false, widths: {}, openGroups: [] };
   try {
     return { ...fallback, ...JSON.parse(localStorage.getItem(LS) ?? "{}") };
   } catch {
@@ -142,11 +146,21 @@ interface UiState extends Persisted {
   setBottom: (p: Partial<Pick<Persisted, "bottomOpen" | "bottomTab" | "bottomHeight">>) => void;
   setSidebarCollapsed: (v: boolean) => void;
   setWidths: (widths: Partial<Record<ColumnKey, number>>) => void;
+  /** Opens or closes the group `key` in the list. */
+  toggleGroup: (key: string) => void;
+  setOpenGroups: (keys: string[]) => void;
   setDragOver: (v: boolean) => void;
   dismissToast: (id: number) => void;
 }
 
-const persisted = (s: UiState): Persisted => ({ bottomOpen: s.bottomOpen, bottomTab: s.bottomTab, bottomHeight: s.bottomHeight, sidebarCollapsed: s.sidebarCollapsed, widths: s.widths });
+const persisted = (s: UiState): Persisted => ({
+  bottomOpen: s.bottomOpen,
+  bottomTab: s.bottomTab,
+  bottomHeight: s.bottomHeight,
+  sidebarCollapsed: s.sidebarCollapsed,
+  widths: s.widths,
+  openGroups: s.openGroups,
+});
 let nextMenuId = 0;
 let filterPersistence: ColumnFilterPersistence = "session";
 let filtersEnabled = true;
@@ -225,6 +239,15 @@ export const useUi = create<UiState>((set, get) => ({
   },
   setWidths: (widths) => {
     set({ widths: { ...get().widths, ...widths } });
+    save(persisted(get()));
+  },
+  toggleGroup: (key) => {
+    const open = get().openGroups;
+    get().setOpenGroups(open.includes(key) ? open.filter((k) => k !== key) : [...open, key]);
+  },
+  setOpenGroups: (openGroups) => {
+    // Kept to the latest few hundred, so keys of groups long gone don't pile up.
+    set({ openGroups: openGroups.slice(-300) });
     save(persisted(get()));
   },
   setDragOver: (dragOver) => set({ dragOver }),

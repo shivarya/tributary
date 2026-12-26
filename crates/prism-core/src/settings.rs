@@ -307,6 +307,21 @@ pub struct Appearance {
     pub column_filters: bool,
     /// How long active column filters stay applied.
     pub column_filter_persistence: ColumnFilterPersistence,
+    /// Show downloads with nearly the same name (the parts of an archive, one video saved as
+    /// several files, `name (1).zip`...) as one row in the list that opens to show them.
+    pub group_similar: bool,
+    /// Groups the user made in the list, shown whether or not `group_similar` is on.
+    pub custom_groups: Vec<CustomGroup>,
+}
+
+/// A group of downloads the user made in the list (see [`Appearance::custom_groups`]).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CustomGroup {
+    pub id: String,
+    pub name: String,
+    /// The downloads in it, by id.
+    pub items: Vec<String>,
 }
 
 impl Appearance {
@@ -350,6 +365,8 @@ impl Default for Appearance {
             ui_font: String::new(),
             column_filters: true,
             column_filter_persistence: ColumnFilterPersistence::default(),
+            group_similar: false,
+            custom_groups: Vec::new(),
         }
     }
 }
@@ -1104,6 +1121,33 @@ mod tests {
         assert_eq!(s.appearance.ui_zoom(), 0.8);
         s.appearance.ui_scale = 900;
         assert_eq!(s.appearance.ui_zoom(), 2.0);
+    }
+
+    #[test]
+    fn list_groups_default_off_and_keep_their_downloads() {
+        // Settings saved before grouping existed: no grouping, no groups of one's own.
+        let mut s: Settings = serde_json::from_str(r#"{"appearance":{"theme":"dark"}}"#).unwrap();
+        assert!(!s.appearance.group_similar);
+        assert!(s.appearance.custom_groups.is_empty());
+        s.apply_patch(&serde_json::json!({"appearance": {
+            "groupSimilar": true,
+            "customGroups": [{"id": "g1", "name": "Course files", "items": ["a", "b"]}]
+        }}))
+        .unwrap();
+        assert!(s.appearance.group_similar);
+        assert_eq!(
+            s.appearance.custom_groups,
+            [CustomGroup {
+                id: "g1".into(),
+                name: "Course files".into(),
+                items: vec!["a".into(), "b".into()],
+            }]
+        );
+        // A patch replaces the list as a whole, so a group taken out stays out.
+        s.apply_patch(&serde_json::json!({"appearance": {"customGroups": []}}))
+            .unwrap();
+        assert!(s.appearance.custom_groups.is_empty());
+        assert!(s.appearance.group_similar);
     }
 
     #[test]

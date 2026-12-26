@@ -1,8 +1,9 @@
 // Context menu for one or more downloads (right-click, "…" button).
 
-import { actions } from "../lib/actions";
+import { actions, userGroups } from "../lib/actions";
 import { api } from "../lib/api";
 import { archiveNote, isExtractable } from "../lib/archive";
+import { customGroupId, groupLabel, type ListRow } from "../lib/groups";
 import { t } from "../lib/i18n";
 import { GIF_MAX_SECONDS, PRESETS, presetLabel, quickTargets, TARGET_NAMES } from "../lib/media";
 import { canPause, canResume, displayName } from "../lib/present";
@@ -56,6 +57,21 @@ export function itemMenu(ids: string[]): MenuEntry[] {
         ? [{ label: t("Enter password…"), icon: "key", onSelect: () => ui.openDialog({ kind: "archivePassword", id: one.id }) }]
         : [{ label: t("Extract here"), icon: "file-archive", disabled: archiveNote(one)?.state === "extracting", onSelect: () => void actions.extract(one.id) }]
       : [];
+
+  // Groups of the user's own in the list.
+  const groups = userGroups();
+  const grouped = list.some((i) => groups.some((g) => g.items.includes(i.id)));
+  const groupEntries: MenuEntry[] = [
+    { label: t("New group…"), icon: "plus", onSelect: () => ui.openDialog({ kind: "group", ids }) },
+    ...(groups.length ? [{ separator: true } as const] : []),
+    ...groups.map((g) => ({
+      label: g.name || groupLabel(g.items.map((id) => st.items[id]?.fileName ?? "")),
+      checked: ids.every((id) => g.items.includes(id)),
+      onSelect: () => actions.group(ids, { groupId: g.id }),
+    })),
+    { separator: true },
+    { label: t("Remove from group"), disabled: !grouped, onSelect: () => actions.ungroup(ids) },
+  ];
 
   // A finished picture, song or video: convert it, or make it smaller for a size limit.
   const media = mediaPath(one);
@@ -117,6 +133,7 @@ export function itemMenu(ids: string[]): MenuEntry[] {
     { label: t("Move to queue"), icon: "queue", submenu: queueEntries },
     { label: t("Move up in queue"), icon: "chevron-up", disabled: !inQueue, onSelect: () => actions.moveInQueue(ids, -1) },
     { label: t("Move down in queue"), icon: "chevron-down", disabled: !inQueue, onSelect: () => actions.moveInQueue(ids, 1) },
+    { label: t("Group"), icon: "batch", submenu: groupEntries },
     { separator: true },
     ...(received ? [] : [{ label: ids.length > 1 ? t("Copy links") : t("Copy link"), icon: "copy" as const, kbd: "Ctrl C", onSelect: () => void actions.copyLinks(ids) }]),
     { label: t("Details"), icon: "activity", disabled: !one, onSelect: () => one && actions.details(one.id) },
@@ -130,5 +147,23 @@ export function itemMenu(ids: string[]): MenuEntry[] {
     { separator: true },
     { label: t("Delete"), icon: "delete", kbd: "Del", danger: true, onSelect: () => actions.requestDelete(ids) },
     { label: t("Delete with files…"), icon: "delete-completed", danger: true, onSelect: () => actions.requestDelete(ids, true) },
+  ];
+}
+
+/** Context menu for a group's row in the list: the group's own entries, then those for `ids`
+ *  (all of the group, or the selection it's part of). */
+export function groupMenu(row: Extract<ListRow, { kind: "group" }>, ids: string[]): MenuEntry[] {
+  const ui = useUi.getState();
+  const groupId = customGroupId(row.key);
+  return [
+    { label: row.open ? t("Collapse") : t("Expand"), icon: row.open ? "chevron-up" : "chevron-down", onSelect: () => ui.toggleGroup(row.key) },
+    ...(groupId
+      ? [
+          { label: t("Rename group…"), icon: "rename" as const, onSelect: () => ui.openDialog({ kind: "group", ids: row.ids, groupId }) },
+          { label: t("Ungroup"), icon: "close" as const, onSelect: () => actions.ungroup(row.ids) },
+        ]
+      : []),
+    { separator: true },
+    ...itemMenu(ids),
   ];
 }
