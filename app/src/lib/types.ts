@@ -243,6 +243,7 @@ export interface ProxyProfile {
   /** A SOCKS5 proxy carries the torrents' peer connections too (#363). */
   torrents: boolean;
 }
+export type ColumnFilterPersistence = "view" | "session" | "remember";
 
 export interface Settings {
   general: {
@@ -307,6 +308,10 @@ export interface Settings {
     uiScale?: number;
     /** The name of an installed font for the interface (#475); empty is Prism's own. */
     uiFont?: string;
+    /** Show a per-column filter button on each column header in the main download list. */
+    columnFilters?: boolean;
+    /** How long active column filters stay applied. */
+    columnFilterPersistence?: ColumnFilterPersistence;
   };
   downloads: {
     secondaryAction: SecondaryDownloadAction;

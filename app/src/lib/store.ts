@@ -8,6 +8,7 @@ import { parseHex, setCustomAccent } from "./color";
 import { IS_WINDOWS } from "./platform";
 import { parseRoute } from "./route";
 import { customSoundFile, NATIVE_SOUNDS, soundFile } from "./sounds";
+import { useUi } from "./ui";
 import { applyZoom, uiZoom } from "./zoom";
 import type {
   Bootstrap,
@@ -123,7 +124,12 @@ export const useApp = create<AppState>((set, get) => ({
     void api.whenDone().then((a) => set({ whenDone: a?.type ?? "none" }), () => {});
   },
 
-  setView: (view) => set({ view, selection: [], anchor: null }),
+  setView: (view) => {
+    set({ view, selection: [], anchor: null });
+    if ((get().settings?.appearance.columnFilterPersistence ?? "session") === "view") {
+      useUi.getState().clearColumnFilters();
+    }
+  },
   select: (ids, anchor) => set({ selection: ids, anchor: anchor === undefined ? get().anchor : anchor }),
   setSearch: (search) => set({ search }),
   setSort: (key) => {
@@ -281,6 +287,7 @@ export function applyAppearance(s: Settings) {
     frameSet = true;
   }
   applyZoom(uiZoom(s));
+  useUi.getState().syncColumnFilterPersistence(a.columnFilters ?? true, a.columnFilterPersistence ?? "session");
 }
 
 /** Motion is reduced: by the setting, by the system's when Prism follows it, or by lightweight mode. */
