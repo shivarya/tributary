@@ -1649,5 +1649,8 @@
   "Delete profile": "Hapus profil",
   "Profile details": "Detail profil",
   "Profile name": "Nama profil",
-  "Edit profile": "Edit profil"
+  "Edit profile": "Edit profil",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Masukkan kecepatan seperti 5 MB/s atau 10 Mbps",
+  "Speed unit": "Satuan kecepatan",
+  "How download speeds and limits are shown": "Cara kecepatan unduhan dan batas ditampilkan"
 }

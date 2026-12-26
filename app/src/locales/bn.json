@@ -1673,5 +1673,8 @@
   "Delete profile": "প্রোফাইল মুছুন",
   "Profile details": "প্রোফাইলের বিবরণ",
   "Profile name": "প্রোফাইলের নাম",
-  "Edit profile": "প্রোফাইল সম্পাদনা করুন"
+  "Edit profile": "প্রোফাইল সম্পাদনা করুন",
+  "Enter a speed like 5 MB/s or 10 Mbps": "5 MB/s বা 10 Mbps-এর মতো গতি লিখুন",
+  "Speed unit": "গতির একক",
+  "How download speeds and limits are shown": "ডাউনলোড গতি এবং সীমা যেভাবে দেখানো হবে"
 }

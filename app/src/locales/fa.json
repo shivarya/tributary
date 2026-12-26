@@ -1673,5 +1673,8 @@
   "Delete profile": "حذف پروفایل",
   "Profile details": "جزئیات پروفایل",
   "Profile name": "نام پروفایل",
-  "Edit profile": "ویرایش پروفایل"
+  "Edit profile": "ویرایش پروفایل",
+  "Enter a speed like 5 MB/s or 10 Mbps": "سرعتی مانند 5 MB/s یا 10 Mbps وارد کنید",
+  "Speed unit": "واحد سرعت",
+  "How download speeds and limits are shown": "نحوه نمایش سرعت دانلود و محدودیت‌ها"
 }

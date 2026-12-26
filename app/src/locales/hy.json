@@ -1673,5 +1673,8 @@
   "Delete profile": "Ջնջել պրոֆիլը",
   "Profile details": "Պրոֆիլի մանրամասներ",
   "Profile name": "Պրոֆիլի անուն",
-  "Edit profile": "Խմբագրել պրոֆիլը"
+  "Edit profile": "Խմբագրել պրոֆիլը",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Մուտքագրեք արագություն, օր.՝ 5 MB/s կամ 10 Mbps",
+  "Speed unit": "Արագության միավոր",
+  "How download speeds and limits are shown": "Ինչպես են ցուցադրվում ներբեռնման արագությունները և սահմանափակումները"
 }

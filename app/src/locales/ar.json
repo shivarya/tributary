@@ -1769,5 +1769,8 @@
   "Delete profile": "حذف الملف",
   "Profile details": "تفاصيل الملف",
   "Profile name": "اسم الملف",
-  "Edit profile": "تعديل الملف"
+  "Edit profile": "تعديل الملف",
+  "Enter a speed like 5 MB/s or 10 Mbps": "أدخل سرعة مثل 5 MB/s أو 10 Mbps",
+  "Speed unit": "وحدة السرعة",
+  "How download speeds and limits are shown": "كيفية عرض سرعات التنزيل والحدود"
 }

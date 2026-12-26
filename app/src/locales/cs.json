@@ -1721,5 +1721,8 @@
   "Delete profile": "Smazat profil",
   "Profile details": "Podrobnosti profilu",
   "Profile name": "Název profilu",
-  "Edit profile": "Upravit profil"
+  "Edit profile": "Upravit profil",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Zadejte rychlost, např. 5 MB/s nebo 10 Mbps",
+  "Speed unit": "Jednotka rychlosti",
+  "How download speeds and limits are shown": "Jak se zobrazuje rychlost stahování a limity"
 }

@@ -1649,5 +1649,8 @@
   "Delete profile": "刪除設定檔",
   "Profile details": "設定檔詳細資料",
   "Profile name": "設定檔名稱",
-  "Edit profile": "編輯設定檔"
+  "Edit profile": "編輯設定檔",
+  "Enter a speed like 5 MB/s or 10 Mbps": "請輸入如 5 MB/s 或 10 Mbps 的速度",
+  "Speed unit": "速度單位",
+  "How download speeds and limits are shown": "下載速度和限制值的顯示方式"
 }

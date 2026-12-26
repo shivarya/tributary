@@ -1649,5 +1649,8 @@
   "Delete profile": "プロファイルを削除",
   "Profile details": "プロファイルの詳細",
   "Profile name": "プロファイル名",
-  "Edit profile": "プロファイルを編集"
+  "Edit profile": "プロファイルを編集",
+  "Enter a speed like 5 MB/s or 10 Mbps": "5 MB/s や 10 Mbps のように入力してください",
+  "Speed unit": "速度の単位",
+  "How download speeds and limits are shown": "ダウンロード速度と制限値の表示方法"
 }

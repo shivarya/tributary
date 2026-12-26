@@ -227,6 +227,7 @@ export type GrabberEvent =
 export type Theme = "system" | "dark" | "light";
 export type ConflictAction = "ask" | "rename" | "overwrite";
 export type Calendar = "jalali" | "gregorian";
+export type SpeedUnit = "bytes" | "bits";
 
 export interface ProxyProfile {
   id: string;
@@ -322,6 +323,8 @@ export interface Settings {
     limiterOffOnStart?: boolean;
     /** Limits offered by the status bar's Limit menu, fastest first. */
     speedPresets?: number[];
+    /** How download speeds and limits are shown ("bytes" = MB/s, "bits" = Mbps). */
+    speedUnit?: SpeedUnit;
     /** Start again what was running when Prism closed (#213). */
     continueOnStart?: boolean;
     /** Folders downloads were saved to lately, newest first (#212). */

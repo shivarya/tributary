@@ -1649,5 +1649,8 @@
   "Delete profile": "Xóa hồ sơ",
   "Profile details": "Chi tiết hồ sơ",
   "Profile name": "Tên hồ sơ",
-  "Edit profile": "Chỉnh sửa hồ sơ"
+  "Edit profile": "Chỉnh sửa hồ sơ",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Nhập tốc độ như 5 MB/s hoặc 10 Mbps",
+  "Speed unit": "Đơn vị tốc độ",
+  "How download speeds and limits are shown": "Cách hiển thị tốc độ tải xuống và giới hạn"
 }

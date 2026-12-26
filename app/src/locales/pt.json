@@ -1697,5 +1697,8 @@
   "Delete profile": "Excluir perfil",
   "Profile details": "Detalhes do perfil",
   "Profile name": "Nome do perfil",
-  "Edit profile": "Editar perfil"
+  "Edit profile": "Editar perfil",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Digite uma velocidade como 5 MB/s ou 10 Mbps",
+  "Speed unit": "Unidade de velocidade",
+  "How download speeds and limits are shown": "Como as velocidades e limites de download são exibidos"
 }

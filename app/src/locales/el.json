@@ -1673,5 +1673,8 @@
   "Delete profile": "Διαγραφή προφίλ",
   "Profile details": "Λεπτομέρειες προφίλ",
   "Profile name": "Όνομα προφίλ",
-  "Edit profile": "Επεξεργασία προφίλ"
+  "Edit profile": "Επεξεργασία προφίλ",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Εισαγάγετε ταχύτητα όπως 5 MB/s ή 10 Mbps",
+  "Speed unit": "Μονάδα ταχύτητας",
+  "How download speeds and limits are shown": "Πώς εμφανίζονται οι ταχύτητες λήψης και τα όρια"
 }

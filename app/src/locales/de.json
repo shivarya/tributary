@@ -1673,5 +1673,8 @@
   "Delete profile": "Profil löschen",
   "Profile details": "Profildetails",
   "Profile name": "Profilname",
-  "Edit profile": "Profil bearbeiten"
+  "Edit profile": "Profil bearbeiten",
+  "Enter a speed like 5 MB/s or 10 Mbps": "Gib eine Geschwindigkeit wie 5 MB/s oder 10 Mbps ein",
+  "Speed unit": "Geschwindigkeitseinheit",
+  "How download speeds and limits are shown": "Wie Download-Geschwindigkeiten und Limits angezeigt werden"
 }

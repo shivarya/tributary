@@ -1673,5 +1673,8 @@
   "Delete profile": "Profili sil",
   "Profile details": "Profil ayrıntıları",
   "Profile name": "Profil adı",
-  "Edit profile": "Profili düzenle"
+  "Edit profile": "Profili düzenle",
+  "Enter a speed like 5 MB/s or 10 Mbps": "5 MB/s veya 10 Mbps gibi bir hız girin",
+  "Speed unit": "Hız birimi",
+  "How download speeds and limits are shown": "İndirme hızlarının ve sınırlarının nasıl gösterileceği"
 }

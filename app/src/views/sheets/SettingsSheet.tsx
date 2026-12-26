@@ -19,7 +19,7 @@ import { categoryIcon, displayName } from "../../lib/present";
 import { activeProfileOf, applyProfilePatch, createProfile, deleteProfilePatch, duplicateProfile, profilesByMode, updateProfilePatch } from "../../lib/proxyProfiles";
 import { COMPLETE_SOUNDS, SOUND_FILE_EXTENSIONS } from "../../lib/sounds";
 import { playSound, useApp } from "../../lib/store";
-import type { Calendar, Settings } from "../../lib/types";
+import type { Calendar, Settings, SpeedUnit } from "../../lib/types";
 import { attempt, toast, useUi } from "../../lib/ui";
 import { copyText, pickFile, pickFolder, pickSavePath } from "../../lib/win";
 import { scheduleSummary } from "./SchedulerSheet";
@@ -1119,6 +1119,18 @@ function SpeedQueues({ s }: { s: Settings }) {
         <Toggle title={t("Start with the limiter off")} hint={t("Even if it was on when Prism closed")} value={s.downloads.limiterOffOnStart ?? false} onChange={(v) => save({ downloads: { limiterOffOnStart: v } })} />
         <Row title={t("Limit")}>
           <RateField value={s.downloads.speedLimit} onCommit={(v) => save({ downloads: { speedLimit: v } })} label={t("Speed limit")} width={150} />
+        </Row>
+        <Row title={t("Speed unit")} hint={t("How download speeds and limits are shown")}>
+          <Segmented<SpeedUnit>
+            size="sm"
+            label={t("Speed unit")}
+            value={s.downloads.speedUnit ?? "bytes"}
+            onChange={(v) => save({ downloads: { speedUnit: v } })}
+            options={[
+              { value: "bytes", label: "MB/s" },
+              { value: "bits", label: "Mbps" },
+            ]}
+          />
         </Row>
         <Row title={t("Quick limits")} hint={t("In the Limit menu of the status bar")}>
           <div className="inline">
