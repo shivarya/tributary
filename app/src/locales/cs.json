@@ -1711,5 +1711,15 @@
   "Not a link": "Není odkaz",
   "Already in the list": "Už je v seznamu",
   "No links found in the file": "V souboru nebyly nalezeny žádné odkazy",
-  "Line {line}": "Řádek {line}"
+  "Line {line}": "Řádek {line}",
+  "Profiles": "Profily",
+  "Save current": "Uložit aktuální",
+  "New profile": "Nový profil",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "Uložte více nastavení HTTP(S) nebo SOCKS5 pro rychlé přepínání.",
+  "Untitled profile": "Profil bez názvu",
+  "Duplicate profile": "Duplikovat profil",
+  "Delete profile": "Smazat profil",
+  "Profile details": "Podrobnosti profilu",
+  "Profile name": "Název profilu",
+  "Edit profile": "Upravit profil"
 }

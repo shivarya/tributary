@@ -1639,5 +1639,15 @@
   "Waiting for the browser extension…": "正在等待瀏覽器擴充功能…",
   "Start the same download again in the browser tab Prism opened.": "請在 Prism 開啟的瀏覽器分頁中再次開始同一個下載。",
   "Checking the new download address…": "正在檢查新的下載位址…",
-  "Browser refresh was unavailable or could not verify the file. Paste a new address to continue.": "瀏覽器更新無法使用，或無法驗證檔案。請貼上新的位址以繼續。"
+  "Browser refresh was unavailable or could not verify the file. Paste a new address to continue.": "瀏覽器更新無法使用，或無法驗證檔案。請貼上新的位址以繼續。",
+  "Profiles": "設定檔",
+  "Save current": "儲存目前設定",
+  "New profile": "新增設定檔",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "儲存多組 HTTP(S) 或 SOCKS5 設定以便快速切換。",
+  "Untitled profile": "未命名設定檔",
+  "Duplicate profile": "複製設定檔",
+  "Delete profile": "刪除設定檔",
+  "Profile details": "設定檔詳細資料",
+  "Profile name": "設定檔名稱",
+  "Edit profile": "編輯設定檔"
 }

@@ -1663,5 +1663,15 @@
   "Not a link": "Kein Link",
   "Already in the list": "Bereits in der Liste",
   "No links found in the file": "Keine Links in der Datei gefunden",
-  "Line {line}": "Zeile {line}"
+  "Line {line}": "Zeile {line}",
+  "Profiles": "Profile",
+  "Save current": "Aktuelles speichern",
+  "New profile": "Neues Profil",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "Speichere mehrere HTTP(S)- oder SOCKS5-Konfigurationen zum schnellen Wechseln.",
+  "Untitled profile": "Unbenanntes Profil",
+  "Duplicate profile": "Profil duplizieren",
+  "Delete profile": "Profil löschen",
+  "Profile details": "Profildetails",
+  "Profile name": "Profilname",
+  "Edit profile": "Profil bearbeiten"
 }

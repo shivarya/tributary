@@ -1711,5 +1711,15 @@
   "Not a link": "Не ссылка",
   "Already in the list": "Уже в списке",
   "No links found in the file": "В файле не найдено ссылок",
-  "Line {line}": "Строка {line}"
+  "Line {line}": "Строка {line}",
+  "Profiles": "Профили",
+  "Save current": "Сохранить текущий",
+  "New profile": "Новый профиль",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "Сохраните несколько настроек HTTP(S) или SOCKS5 для быстрого переключения.",
+  "Untitled profile": "Профиль без названия",
+  "Duplicate profile": "Дублировать профиль",
+  "Delete profile": "Удалить профиль",
+  "Profile details": "Параметры профиля",
+  "Profile name": "Название профиля",
+  "Edit profile": "Редактировать профиль"
 }

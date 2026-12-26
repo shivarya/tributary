@@ -1663,5 +1663,15 @@
   "Not a link": "پیوند نیست",
   "Already in the list": "از قبل در فهرست است",
   "No links found in the file": "هیچ پیوندی در پرونده پیدا نشد",
-  "Line {line}": "خط {line}"
+  "Line {line}": "خط {line}",
+  "Profiles": "پروفایل‌ها",
+  "Save current": "ذخیره تنظیمات فعلی",
+  "New profile": "پروفایل جدید",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "چند تنظیم HTTP(S) یا SOCKS5 را ذخیره کنید تا سریع بین آن‌ها جابه‌جا شوید.",
+  "Untitled profile": "پروفایل بی‌نام",
+  "Duplicate profile": "تکثیر پروفایل",
+  "Delete profile": "حذف پروفایل",
+  "Profile details": "جزئیات پروفایل",
+  "Profile name": "نام پروفایل",
+  "Edit profile": "ویرایش پروفایل"
 }

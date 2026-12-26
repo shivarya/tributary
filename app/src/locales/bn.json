@@ -1663,5 +1663,15 @@
   "Not a link": "লিংক নয়",
   "Already in the list": "ইতিমধ্যে তালিকায় আছে",
   "No links found in the file": "ফাইলে কোনো লিংক পাওয়া যায়নি",
-  "Line {line}": "লাইন {line}"
+  "Line {line}": "লাইন {line}",
+  "Profiles": "প্রোফাইল",
+  "Save current": "বর্তমানটি সংরক্ষণ করুন",
+  "New profile": "নতুন প্রোফাইল",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "দ্রুত পরিবর্তন করতে একাধিক HTTP(S) বা SOCKS5 সেটআপ সংরক্ষণ করুন।",
+  "Untitled profile": "নামহীন প্রোফাইল",
+  "Duplicate profile": "প্রোফাইল অনুলিপি করুন",
+  "Delete profile": "প্রোফাইল মুছুন",
+  "Profile details": "প্রোফাইলের বিবরণ",
+  "Profile name": "প্রোফাইলের নাম",
+  "Edit profile": "প্রোফাইল সম্পাদনা করুন"
 }

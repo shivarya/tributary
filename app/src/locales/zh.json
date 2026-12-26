@@ -1639,5 +1639,15 @@
   "Not a link": "不是链接",
   "Already in the list": "已在列表中",
   "No links found in the file": "文件中未找到链接",
-  "Line {line}": "第 {line} 行"
+  "Line {line}": "第 {line} 行",
+  "Profiles": "配置文件",
+  "Save current": "保存当前设置",
+  "New profile": "新建配置",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "保存多个 HTTP(S) 或 SOCKS5 设置以便快速切换。",
+  "Untitled profile": "未命名配置",
+  "Duplicate profile": "复制配置",
+  "Delete profile": "删除配置",
+  "Profile details": "配置详情",
+  "Profile name": "配置名称",
+  "Edit profile": "编辑配置"
 }

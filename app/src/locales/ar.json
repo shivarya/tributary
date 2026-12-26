@@ -1759,5 +1759,15 @@
   "Not a link": "ليس رابطًا",
   "Already in the list": "موجود بالفعل في القائمة",
   "No links found in the file": "لم يتم العثور على روابط في الملف",
-  "Line {line}": "السطر {line}"
+  "Line {line}": "السطر {line}",
+  "Profiles": "الملفات الشخصية",
+  "Save current": "حفظ الإعداد الحالي",
+  "New profile": "ملف جديد",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "احفظ عدة إعدادات HTTP(S) أو SOCKS5 للتبديل بينها بسرعة.",
+  "Untitled profile": "ملف بلا اسم",
+  "Duplicate profile": "تكرار الملف",
+  "Delete profile": "حذف الملف",
+  "Profile details": "تفاصيل الملف",
+  "Profile name": "اسم الملف",
+  "Edit profile": "تعديل الملف"
 }

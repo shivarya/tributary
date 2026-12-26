@@ -1639,5 +1639,15 @@
   "Not a link": "Bukan tautan",
   "Already in the list": "Sudah ada di daftar",
   "No links found in the file": "Tidak ada tautan yang ditemukan di file",
-  "Line {line}": "Baris {line}"
+  "Line {line}": "Baris {line}",
+  "Profiles": "Profil",
+  "Save current": "Simpan saat ini",
+  "New profile": "Profil baru",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "Simpan beberapa pengaturan HTTP(S) atau SOCKS5 untuk beralih dengan cepat.",
+  "Untitled profile": "Profil tanpa nama",
+  "Duplicate profile": "Duplikat profil",
+  "Delete profile": "Hapus profil",
+  "Profile details": "Detail profil",
+  "Profile name": "Nama profil",
+  "Edit profile": "Edit profil"
 }

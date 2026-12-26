@@ -1639,5 +1639,15 @@
   "Not a link": "Không phải liên kết",
   "Already in the list": "Đã có trong danh sách",
   "No links found in the file": "Không tìm thấy liên kết nào trong tệp",
-  "Line {line}": "Dòng {line}"
+  "Line {line}": "Dòng {line}",
+  "Profiles": "Hồ sơ",
+  "Save current": "Lưu cấu hình hiện tại",
+  "New profile": "Hồ sơ mới",
+  "Save multiple HTTP(S) or SOCKS5 setups to switch between them quickly.": "Lưu nhiều cấu hình HTTP(S) hoặc SOCKS5 để chuyển đổi nhanh.",
+  "Untitled profile": "Hồ sơ chưa đặt tên",
+  "Duplicate profile": "Nhân bản hồ sơ",
+  "Delete profile": "Xóa hồ sơ",
+  "Profile details": "Chi tiết hồ sơ",
+  "Profile name": "Tên hồ sơ",
+  "Edit profile": "Chỉnh sửa hồ sơ"
 }
