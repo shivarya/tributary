@@ -835,6 +835,11 @@ fn spawn_engine(core: &Core, item: &DownloadItem, media: bool) -> Result<Job> {
         {
             m.variant = sel;
         }
+        m.audio = item
+            .request
+            .as_ref()
+            .and_then(|r| r.get("audio"))
+            .and_then(|v| serde_json::from_value(v.clone()).ok());
         let core = core.clone();
         let engine = core.0.engine.clone();
         // Asked for only when the sound is in a track of its own and there's no ffmpeg (#447).
