@@ -17,6 +17,7 @@ export type Sheet =
 
 export type Dialog =
   | { kind: "category"; category?: Category }
+  | { kind: "rule"; index?: number }
   | { kind: "properties"; id: string }
   | { kind: "delete"; ids: string[]; trash: boolean; withFiles?: boolean }
   | { kind: "batch" }

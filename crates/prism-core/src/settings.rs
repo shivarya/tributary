@@ -446,6 +446,30 @@ pub struct Downloads {
     /// Extensions [`Self::open_when_finished`] opens ("pdf"), without dots. Programs and scripts
     /// are never opened, whatever is here (see [`never_opens`]).
     pub open_types: Vec<String>,
+    /// Download rules (#220), first match wins.
+    pub rules: Vec<DownloadRule>,
+}
+
+/// A download rule (#220): new downloads it matches get its folder, category and queue instead
+/// of their category's. Every condition it has must match, and it needs at least one.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default, rename_all = "camelCase")]
+pub struct DownloadRule {
+    pub name: String,
+    pub enabled: bool,
+    /// Sites as in "Never capture on these sites", separated by spaces or commas: the page the
+    /// link was on or the file's own address must be on one of them.
+    pub sites: String,
+    /// File names: `*.pdf`, `invoice-*.pdf`; one without `*` or `?` is a whole name or how it ends
+    /// (`iso` covers `x.iso`).
+    pub files: String,
+    /// Size bounds in MiB, 0 for none. A file of unknown size matches no bound.
+    pub min_size_mb: u64,
+    pub max_size_mb: u64,
+    /// What a match sets; empty leaves Prism's own choice.
+    pub save_dir: String,
+    pub category: String,
+    pub queue_id: String,
 }
 
 impl Default for Downloads {
@@ -472,6 +496,7 @@ impl Default for Downloads {
             mark_of_the_web: true,
             open_when_finished: false,
             open_types: vec!["pdf".into()],
+            rules: Vec::new(),
         }
     }
 }

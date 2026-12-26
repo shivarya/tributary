@@ -355,6 +355,8 @@ export interface Settings {
     openWhenFinished: boolean;
     /** Extensions without dots ("pdf"). Programs and scripts never open (lib/openTypes.ts). */
     openTypes: string[];
+    /** Download rules (#220), first match wins. */
+    rules?: DownloadRule[];
   };
   /** Extracting finished archives (#339, #345). */
   archives: {
@@ -514,6 +516,36 @@ export interface CaptureInfo {
   needsAuth: boolean;
   /** A download of the same address already in the list (#221). */
   already?: string | null;
+  /** The download rule that chose the folder, category and queue (#220). */
+  rule?: string | null;
+  /** The queue that rule puts the download in. */
+  queueId?: string | null;
+}
+
+/** Where a download goes after the download rules: the rule's name when one matched. */
+export interface Placement {
+  category: string;
+  saveDir: string;
+  rule: string | null;
+  /** The rule named the folder itself. */
+  ruleFolder: boolean;
+  queueId: string | null;
+}
+
+/** A download rule (#220): every condition it has must match; empty actions leave Prism's choice. */
+export interface DownloadRule {
+  name: string;
+  enabled: boolean;
+  /** Sites, separated by spaces: the page the link is on or the file's address. */
+  sites: string;
+  /** File names, separated by spaces: `pdf`, `*.iso`, `invoice-*.pdf`. */
+  files: string;
+  /** In MiB, 0 for no bound. */
+  minSizeMb: number;
+  maxSizeMb: number;
+  saveDir: string;
+  category: string;
+  queueId: string;
 }
 
 /** A file in the ZIP a Download File window is about to download ("What’s inside"). */

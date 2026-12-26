@@ -20,8 +20,8 @@ mod watch;
 
 pub(crate) use capture::wildcard;
 pub use capture::{
-    BatchDecision, CaptureDecision, NewItem, ONE_AT_A_TIME_QUEUE, StartMode, VideoDecision,
-    VideoEntry,
+    BatchDecision, CaptureDecision, NewItem, ONE_AT_A_TIME_QUEUE, Placement, StartMode,
+    VideoDecision, VideoEntry,
 };
 pub use extract::{
     ArchiveNote, ArchiveState, ExtractOutcome, archive_note, is_extractable, open_choice,
