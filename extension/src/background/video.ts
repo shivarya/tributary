@@ -1,3 +1,4 @@
+import { assist, eligible } from './assist';
 import { t } from '../shared/i18n';
 /** Floating video button + popup media actions. */
 import type { NativeError } from '../shared/correlator';
@@ -146,7 +147,7 @@ export async function videoOptions(
   return { source: 'sniffed', options, ...(notice ? { notice } : {}) };
 }
 
-export async function sendVideo(pageUrl: string, title: string, option: VideoOption, tab: chrome.tabs.Tab | undefined): Promise<void> {
+export async function sendVideo(pageUrl: string, title: string, option: VideoOption, tab: chrome.tabs.Tab | undefined, popupMedia?: MediaItem): Promise<void> {
   const incognito = !!tab?.incognito;
   const msg: VideoRequest = option.formatId
     ? {
@@ -169,7 +170,11 @@ export async function sendVideo(pageUrl: string, title: string, option: VideoOpt
         userAgent: userAgent(),
         incognito,
       };
-  const reply = await native.request(msg, { timeoutMs: actionTimeout() });
+  if (popupMedia) msg.popupAssist = true;
+  const reply = await native.request(msg, { timeoutMs: popupMedia ? 25_000 : actionTimeout() });
+  if (popupMedia && reply.accepted === false && reply.browserOnly === true) {
+    return assist(popupMedia, title, pageUrl);
+  }
   if (reply.accepted === false) throw new Error(t('videoDeclined'));
 }
 
@@ -194,5 +199,7 @@ export async function downloadMedia(tabId: number, key: string): Promise<void> {
   if (!m) throw new Error(t('mediaGone'));
   // The tab's title without "(3) " and " | Facebook"; the stream's name when the tab names only the site (#321).
   const title = bestTitle(tab?.title, m.name) || tab?.title || m.name;
-  await sendVideo(tab?.url ?? m.frameUrl ?? '', title, { id: `s:${m.key}`, label: mediaLabel(m), group: 'stream', stream: streamOf(m) }, tab);
+  const page = tab?.url ?? m.frameUrl ?? '';
+  const fallback = eligible(m, page, tab, (await getState()).settings.excludedSites) ? m : undefined;
+  await sendVideo(page, title, option(m, 'stream'), tab, fallback);
 }
