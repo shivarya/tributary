@@ -1,12 +1,12 @@
-//! Linux (#41, #45, #49): Prism's sounds play through the system's own player (PipeWire,
+//! Linux (#41, #45, #49): Tributary's sounds play through the system's own player (PipeWire,
 //! PulseAudio or ALSA) instead of in the windows. WebKitGTK plays audio with GStreamer inside a
 //! window's web process, and on some systems the windows stopped updating and took no clicks
-//! right when a download finished or failed or a queue ended: the moments Prism plays a sound,
+//! right when a download finished or failed or a queue ended: the moments Tributary plays a sound,
 //! from every open window at once. Here a sound plays once, in a process of its own, and a
 //! player that hangs can't take a window with it.
 //!
 //! Windows and macOS play them in the main window (`playSound` in app/src/lib/store.ts), and
-//! here while there's no main window: some time after Prism went to the tray it's closed to free
+//! here while there's no main window: some time after Tributary went to the tray it's closed to free
 //! memory (#11), and no sound played then.
 
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 /// one after another in Settings doesn't play them over each other.
 static LATEST: AtomicU64 = AtomicU64::new(0);
 
-/// A sound of the user's own plays this long at most (#190); Prism's own are shorter.
+/// A sound of the user's own plays this long at most (#190); Tributary's own are shorter.
 pub const CUSTOM_MAX: Duration = Duration::from_secs(5);
 
 /// The sounds, as in app/public/sounds (the windows' copies are inside the app, not on disk).
@@ -121,7 +121,7 @@ fn players(path: &Path, volume: f32) -> Vec<(&'static str, Vec<String>)> {
     ]
 }
 
-/// Writes the sound next to Prism's data the first time it's needed.
+/// Writes the sound next to Tributary's data the first time it's needed.
 fn sound_path(name: &str) -> Option<PathBuf> {
     let bytes = SOUNDS.iter().find(|(n, _)| *n == name)?.1;
     let dir = prism_core::paths::data_dir().join("sounds");
@@ -137,7 +137,7 @@ fn sound_path(name: &str) -> Option<PathBuf> {
 }
 
 /// Plays `kind`'s sound on a thread of its own: the first player that is installed and plays it.
-/// A file of the user's own (#67) plays first; if no player can play it, Prism's sound does.
+/// A file of the user's own (#67) plays first; if no player can play it, Tributary's sound does.
 pub fn play(kind: &str, complete_sound: &str, volume: f32, custom: Option<PathBuf>) {
     let name = sound_file(kind, complete_sound);
     let volume = if volume.is_finite() {
@@ -274,7 +274,7 @@ mod tests {
         }
     }
 
-    /// Windows plays a sound without any window (Prism in the tray). Silent here: volume 0.
+    /// Windows plays a sound without any window (Tributary in the tray). Silent here: volume 0.
     #[cfg(windows)]
     #[test]
     fn windows_plays_a_file_of_its_own() {

@@ -1,7 +1,7 @@
-//! Prism Send: files, folders and text to nearby devices on the same network.
+//! Tributary Send: files, folders and text to nearby devices on the same network.
 //!
 //! Speaks the open LocalSend protocol (v2) over HTTPS, so phones and computers with any app that
-//! speaks it can send and receive; between two Prisms big files also go over several connections
+//! speaks it can send and receive; between two Tributary apps big files also go over several connections
 //! at once.
 
 mod client;

@@ -14,7 +14,7 @@ export function uiZoom(s: Settings | null | undefined): number {
   return Math.min(200, Math.max(80, Number.isFinite(pct) ? pct : 100)) / 100;
 }
 
-/** How much bigger this window is than its content at 100 %: Prism's own zoom and, on Windows,
+/** How much bigger this window is than its content at 100 %: Tributary's own zoom and, on Windows,
  *  the system's "Text size" (`text_scale` in windows.rs), which the page is shown at too. */
 export function windowScale(s: Settings | null | undefined): number {
   const text = (globalThis as { __PRISM_TEXT_SCALE__?: unknown }).__PRISM_TEXT_SCALE__;

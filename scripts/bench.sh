@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Benchmark Prism's engine against aria2c and curl on identical downloads.
+# Benchmark Tributary's engine against aria2c and curl on identical downloads.
 #
 #   ARIA2C=/path/to/aria2c bash scripts/bench.sh [--internet] > bench-results.md
 #
@@ -46,7 +46,7 @@ run() {
     prism-8) "$PRISM" "$url" -c 8 -o "$dir" >/dev/null|| rc=$? ;;
   esac
   t1=$(now)
-  file="$(find "$dir" -type f ! -name '*.prismpart' ! -name '*.aria2' | head -1)"
+  file="$(find "$dir" -type f ! -name '*.tribpart' ! -name '*.aria2' | head -1)"
   got=""; [[ -n "$file" ]] && got="$(sha256sum "$file" | cut -c1-64)"
   local ok="✔"
   if (( rc != 0 )); then ok="✘ failed (exit $rc)"; elif [[ "$got" != "$want" ]]; then ok="✘ hash mismatch"; fi

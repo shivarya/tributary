@@ -13,7 +13,7 @@ import { copyText, pickFolder, readClipboardText } from "./win";
 
 const items = (ids: string[]) => ids.map((id) => useApp.getState().items[id]).filter(Boolean);
 
-/** The user's groups in the list, without downloads that are gone from Prism. */
+/** The user's groups in the list, without downloads that are gone from Tributary. */
 export function userGroups(): CustomGroup[] {
   const st = useApp.getState();
   return pruneGroups(st.settings?.appearance.customGroups ?? [], (id) => !!st.items[id]);

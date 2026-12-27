@@ -184,8 +184,8 @@ const APPIMAGE_VARS: &[&str] = &[
     "QT_PLUGIN_PATH",
 ];
 
-/// What a program of the system needs changed in Prism's environment to run as it would outside
-/// Prism: started from the AppImage, the variables that point into the AppImage, without those
+/// What a program of the system needs changed in Tributary's environment to run as it would outside
+/// Tributary: started from the AppImage, the variables that point into the AppImage, without those
 /// folders (`None`: unset). Empty outside an AppImage.
 ///
 /// A program of the system that loads the AppImage's libraries fails: ClamAV's `clamscan` found
@@ -250,17 +250,17 @@ mod tests {
     fn system_programs_lose_the_appimage_folders() {
         let env = |k: &str| match k {
             "LD_LIBRARY_PATH" => {
-                Some("/tmp/.mount_Prism_x/usr/lib:/tmp/.mount_Prism_x/usr/lib64".into())
+                Some("/tmp/.mount_Tributary_x/usr/lib:/tmp/.mount_Tributary_x/usr/lib64".into())
             }
-            "PATH" => Some("/tmp/.mount_Prism_x/usr/bin:/usr/local/bin:/usr/bin".into()),
-            "XDG_DATA_DIRS" => Some("/usr/share:/tmp/.mount_Prism_x/usr/share".into()),
-            "GTK_PATH" => Some("/tmp/.mount_Prism_x/usr/lib/gtk-3.0".into()),
+            "PATH" => Some("/tmp/.mount_Tributary_x/usr/bin:/usr/local/bin:/usr/bin".into()),
+            "XDG_DATA_DIRS" => Some("/usr/share:/tmp/.mount_Tributary_x/usr/share".into()),
+            "GTK_PATH" => Some("/tmp/.mount_Tributary_x/usr/lib/gtk-3.0".into()),
             // Not inside: a folder whose name only starts the same, and an unrelated variable.
-            "GI_TYPELIB_PATH" => Some("/tmp/.mount_Prism_xy/lib".into()),
+            "GI_TYPELIB_PATH" => Some("/tmp/.mount_Tributary_xy/lib".into()),
             "PYTHONPATH" => Some("/home/me/py".into()),
             _ => None,
         };
-        let mut got = without_dir("/tmp/.mount_Prism_x/", env);
+        let mut got = without_dir("/tmp/.mount_Tributary_x/", env);
         got.sort();
         assert_eq!(
             got,

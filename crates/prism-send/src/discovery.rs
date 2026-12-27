@@ -86,7 +86,7 @@ fn start_listening(inner: &Arc<Inner>, cancel: &CancellationToken) {
                 s
             }
             Err(e) => {
-                tracing::warn!("Prism Send: can't listen for announcements: {e}");
+                tracing::warn!("Tributary Send: can't listen for announcements: {e}");
                 return;
             }
         },
@@ -262,7 +262,7 @@ fn send_announcement(inner: &Arc<Inner>, announce: bool) {
             Ok(())
         })();
         if let Err(e) = sent {
-            tracing::debug!("Prism Send: announce on {}: {e}", i.name);
+            tracing::debug!("Tributary Send: announce on {}: {e}", i.name);
         }
     }
 }

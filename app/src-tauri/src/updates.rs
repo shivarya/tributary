@@ -44,23 +44,23 @@ fn can_self_update() -> bool {
 }
 
 /// Translated by the update banner (`UpdateBanner.tsx`).
-const READ_ONLY: &str = "Prism runs from a place where it can't be replaced. Move it to the Applications folder, open it from there and update again.";
+const READ_ONLY: &str = "Tributary runs from a place where it can't be replaced. Move it to the Applications folder, open it from there and update again.";
 
-/// The same for a Prism that already is in Applications: macOS still runs it from a read-only
+/// The same for a Tributary that already is in Applications: macOS still runs it from a read-only
 /// copy while it carries the mark of a downloaded file (#450).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const QUARANTINED: &str = "macOS runs Prism from a read-only copy, although it is in the Applications folder. Quit Prism, run this in Terminal, then open Prism and update again: xattr -dr com.apple.quarantine /Applications/Prism.app";
+const QUARANTINED: &str = "macOS runs Tributary from a read-only copy, although it is in the Applications folder. Quit Tributary, run this in Terminal, then open Tributary and update again: xattr -dr com.apple.quarantine /Applications/Tributary.app";
 
-/// What to say when Prism can't replace itself on a Mac.
+/// What to say when Tributary can't replace itself on a Mac.
 fn read_only() -> &'static str {
-    if cfg!(target_os = "macos") && std::path::Path::new("/Applications/Prism.app").exists() {
+    if cfg!(target_os = "macos") && std::path::Path::new("/Applications/Tributary.app").exists() {
         QUARANTINED
     } else {
         READ_ONLY
     }
 }
 
-/// Why an update couldn't be put in place: "Read-only file system" (Prism opened from the disk
+/// Why an update couldn't be put in place: "Read-only file system" (Tributary opened from the disk
 /// image or from Downloads) gets words that help.
 #[cfg_attr(windows, allow(dead_code))]
 fn install_error(e: &str) -> String {
@@ -73,7 +73,7 @@ fn install_error(e: &str) -> String {
 /// Where the updater looks for `latest.json` (tauri.conf.json); its host decides whether the
 /// bypass list applies.
 const UPDATE_ENDPOINT: &str =
-    "https://github.com/FortoGraphy/prism-download-manager/releases/latest/download/latest.json";
+    "https://github.com/shivarya/tributary/releases/latest/download/latest.json";
 
 /// The updater, through the proxy set in Settings › Proxy (#381). Without one it keeps its
 /// own behaviour: the system proxy.
@@ -122,7 +122,7 @@ pub async fn install_update(app: AppHandle) -> CmdResult<()> {
         .check()
         .await
         .map_err(|e| e.to_string())?
-        .ok_or("Prism is up to date.")?;
+        .ok_or("Tributary is up to date.")?;
     tracing::info!("downloading update {}", update.version);
     let mut received = 0u64;
     let bytes = update
@@ -150,7 +150,16 @@ async fn install_and_restart(
     {
         shutdown_for_restart(app).await;
         tracing::info!("installing update {}", update.version);
-        if let Err(e) = update.install(bytes) {
+        let dir = std::env::current_exe()
+            .ok()
+            .and_then(|e| Some(e.parent()?.to_path_buf()));
+        // In Program Files only an administrator can replace the files.
+        if let Some(dir) = dir.filter(|d| !can_write(d)) {
+            match install_as_admin(&bytes, &dir) {
+                Ok(()) => std::process::exit(0),
+                Err(e) => tracing::error!("installing the update as administrator failed: {e}"),
+            }
+        } else if let Err(e) = update.install(bytes) {
             tracing::error!("installing the update failed: {e}");
         }
         restart_with_window(app);
@@ -168,8 +177,78 @@ async fn install_and_restart(
     }
 }
 
+/// Whether this user may put files into `dir`.
+#[cfg(windows)]
+fn can_write(dir: &std::path::Path) -> bool {
+    let probe = dir.join(format!(".tributary-update-{}", std::process::id()));
+    let made = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&probe)
+        .is_ok();
+    if made {
+        let _ = std::fs::remove_file(&probe);
+    }
+    made
+}
+
+/// The setup's arguments: as the updater's own (progress only, update, start the app again), and
+/// the folder it has to go to. `/D` must be the last one and takes no quotes.
+#[cfg(windows)]
+fn admin_arguments(dir: &std::path::Path) -> std::ffi::OsString {
+    let mut args = std::ffi::OsString::from("/P /UPDATE /R /D=");
+    args.push(dir);
+    args
+}
+
+/// Starts the setup in `bytes`, whose signature the updater has checked, after Windows asked for
+/// an administrator. The file is held open so nothing can change it between the check and its
+/// start.
+#[cfg(windows)]
+fn install_as_admin(bytes: &[u8], dir: &std::path::Path) -> std::io::Result<()> {
+    use std::io::{Error, Read};
+    use std::os::windows::{ffi::OsStrExt, fs::OpenOptionsExt};
+    use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOW};
+    const FILE_SHARE_READ: u32 = 1;
+
+    let name = format!("tributary-update-{}-setup.exe", std::process::id());
+    let setup = std::env::temp_dir().join(name);
+    let _ = std::fs::remove_file(&setup);
+    std::fs::write(&setup, bytes)?;
+    let mut held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&setup)?;
+    let mut written = Vec::with_capacity(bytes.len());
+    held.read_to_end(&mut written)?;
+    if written != bytes {
+        return Err(Error::other("the setup was changed on disk"));
+    }
+    let wide = |s: &std::ffi::OsStr| s.encode_wide().chain([0]).collect::<Vec<u16>>();
+    let (verb, file) = (wide("runas".as_ref()), wide(setup.as_os_str()));
+    let args = wide(&admin_arguments(dir));
+    // SAFETY: all strings end in 0 and live until the call returns.
+    let started = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            verb.as_ptr(),
+            file.as_ptr(),
+            args.as_ptr(),
+            std::ptr::null(),
+            SW_SHOW,
+        )
+    };
+    if started as isize <= 32 {
+        let error = Error::last_os_error();
+        drop(held);
+        let _ = std::fs::remove_file(&setup);
+        return Err(error);
+    }
+    Ok(())
+}
+
 /// macOS: an update installed over an app that was downloaded by a browser could come out
-/// quarantined, and Gatekeeper then refused to open it (#406). The user already allowed Prism
+/// quarantined, and Gatekeeper then refused to open it (#406). The user already allowed Tributary
 /// and the updater has checked the update's signature, so its own bundle is let go, as other
 /// Mac updaters do.
 #[cfg(target_os = "macos")]
@@ -194,7 +273,7 @@ async fn clear_quarantine() {
 }
 
 /// Starts the new version with its window open. The update was installed from the window, but a
-/// restart passes on this run's arguments, and a Prism that started at login has `--background`:
+/// restart passes on this run's arguments, and a Tributary that started at login has `--background`:
 /// on a Mac the new version then came up with only its Dock icon. Done on the main thread, as
 /// Tauri's own restart does (its tray icons must be dropped there).
 fn restart_with_window(app: &AppHandle) -> ! {
@@ -220,5 +299,20 @@ async fn shutdown_for_restart(app: &AppHandle) {
     crate::QUITTING.store(true, Ordering::SeqCst);
     if let Some(core) = app.try_state::<Core>() {
         core.shutdown_for_restart().await;
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_only_administrators_can_change_is_noticed() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(can_write(dir.path()));
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+        assert!(!can_write(&dir.path().join("missing")));
+        let args = admin_arguments(std::path::Path::new(r"C:\Program Files\Tributary"));
+        assert_eq!(args, r"/P /UPDATE /R /D=C:\Program Files\Tributary");
     }
 }

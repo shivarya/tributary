@@ -614,7 +614,7 @@ const Row = memo(function Row({
                 onDoubleClick={(e) => e.stopPropagation()}
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = "move";
-                  e.dataTransfer.setData("text/x-prism-row", id);
+                  e.dataTransfer.setData("text/x-tributary-row", id);
                   reorder.start(id);
                 }}
                 onDragEnd={reorder.end}
@@ -752,7 +752,7 @@ const Row = memo(function Row({
       onDragOver={
         reorder &&
         ((e) => {
-          if (!e.dataTransfer.types.includes("text/x-prism-row")) return;
+          if (!e.dataTransfer.types.includes("text/x-tributary-row")) return;
           e.preventDefault();
           reorder.over(id);
         })
@@ -760,10 +760,10 @@ const Row = memo(function Row({
       onDrop={
         reorder &&
         ((e) => {
-          if (!e.dataTransfer.types.includes("text/x-prism-row")) return;
+          if (!e.dataTransfer.types.includes("text/x-tributary-row")) return;
           e.preventDefault();
           e.stopPropagation();
-          reorder.drop(e.dataTransfer.getData("text/x-prism-row"), id);
+          reorder.drop(e.dataTransfer.getData("text/x-tributary-row"), id);
         })
       }
     >

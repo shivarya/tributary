@@ -1,6 +1,6 @@
 //! # prism-testserver
 //!
-//! A configurable local HTTP/1.1 server used by the Prism engine tests and benchmarks.
+//! A configurable local HTTP/1.1 server used by the Tributary engine tests and benchmarks.
 //!
 //! File bodies are generated on the fly from `(seed, offset)` (see [`content`]), so arbitrarily
 //! large files cost no memory and every range can be verified with [`expected_bytes`] /

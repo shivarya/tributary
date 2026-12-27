@@ -1,23 +1,23 @@
-# Installing Prism
+# Installing Tributary
 
-Download the latest version from the **[Releases page](https://github.com/FortoGraphy/prism-download-manager/releases/latest)**.
+Download the latest version from the **[Releases page](https://github.com/shivarya/tributary/releases/latest)**.
 
 | Your system | Download | Notes |
 |---|---|---|
-| Windows 10 / 11 (64-bit) | `Prism_<version>_x64-setup.exe` | Recommended. Installs for your user account, no admin rights needed. |
-| Windows (IT / all users) | `Prism_<version>_x64_en-US.msi` | Installs for all users; needs administrator rights. |
-| Windows (no install) | `Prism-<version>-windows-x64-portable.zip` | Unzip anywhere (USB stick works). Settings stay next to `prism.exe`. |
-| macOS 11+ — Apple Silicon (M1–M4) | `Prism_<version>_aarch64.dmg` | |
-| macOS 11+ — Intel | `Prism_<version>_x64.dmg` | |
-| Ubuntu, Debian, Mint, Pop!_OS, elementary | `Prism_<version>_amd64.deb` | ARM64: `Prism_<version>_arm64.deb` |
-| Fedora, openSUSE, RHEL | `Prism-<version>-1.x86_64.rpm` | ARM64: `Prism-<version>-1.aarch64.rpm` |
-| Any other Linux | `Prism_<version>_amd64.AppImage` | ARM64: `Prism_<version>_aarch64.AppImage` |
+| Windows 10 / 11 (64-bit) | `Tributary_<version>_x64-setup.exe` | Recommended. Installs for your user account, no admin rights needed. |
+| Windows (IT / all users) | `Tributary_<version>_x64_en-US.msi` | Installs for all users; needs administrator rights. |
+| Windows (no install) | `Tributary-<version>-windows-x64-portable.zip` | Unzip anywhere (USB stick works). Settings stay next to `tributary.exe`. |
+| macOS 11+ — Apple Silicon (M1–M4) | `Tributary_<version>_aarch64.dmg` | |
+| macOS 11+ — Intel | `Tributary_<version>_x64.dmg` | |
+| Ubuntu, Debian, Mint, Pop!_OS, elementary | `Tributary_<version>_amd64.deb` | ARM64: `Tributary_<version>_arm64.deb` |
+| Fedora, openSUSE, RHEL | `Tributary-<version>-1.x86_64.rpm` | ARM64: `Tributary-<version>-1.aarch64.rpm` |
+| Any other Linux | `Tributary_<version>_amd64.AppImage` | ARM64: `Tributary_<version>_aarch64.AppImage` |
 
 Every release also contains `SHA256SUMS.txt`, and from 1.2.8 on each file has a build
 provenance attestation: see [Verify a download](../../SECURITY.md#verify-a-download).
 
 The [browser extension](browser-extension.md) is optional. Install it if you want
-Prism to capture downloads and videos from your browser.
+Tributary to capture downloads and videos from your browser.
 
 Launch at login is off for new profiles. You can enable it in Settings → General.
 
@@ -33,26 +33,26 @@ the version, operating system and detection name without personal data.
 ## Windows
 
 1. Check that you have the expected installer for your system.
-2. Run `Prism_<version>_x64-setup.exe`. The installer is unsigned. If Windows SmartScreen
+2. Run `Tributary_<version>_x64-setup.exe`. The installer is unsigned. If Windows SmartScreen
    warns you about it, cancel the installation and review the warning before proceeding.
-3. Prism starts and shows a short welcome tour. It sits in the system tray (bottom-right)
+3. Tributary starts and shows a short welcome tour. It sits in the system tray (bottom-right)
    while it works.
 
 The installer also:
-* registers Prism with Chrome, Edge, Brave, Opera, Vivaldi, Chromium and Firefox (so the
+* registers Tributary with Chrome, Edge, Brave, Opera, Vivaldi, Chromium and Firefox (so the
   extension can talk to the app),
-* opens `magnet:` links and `.torrent` files with Prism,
-* adds a Start-menu entry and an uninstaller (Settings → Apps → Prism → Uninstall).
+* opens `magnet:` links and `.torrent` files with Tributary,
+* adds a Start-menu entry and an uninstaller (Settings → Apps → Tributary → Uninstall).
 
-**Portable version:** unzip, run `prism.exe`. Everything (settings, history, tools) stays in
+**Portable version:** unzip, run `tributary.exe`. Everything (settings, history, tools) stays in
 the `data` folder next to it.
 
 ## macOS
 
-1. Open the `.dmg` and drag **Prism** into **Applications**.
-2. Prism is not notarized by Apple. If macOS blocks the app, stop and review the
+1. Open the `.dmg` and drag **Tributary** into **Applications**.
+2. Tributary is not notarized by Apple. If macOS blocks the app, stop and review the
    warning. Keep quarantine protection enabled.
-3. Optional but recommended for video downloads: `brew install ffmpeg` (Prism can also fetch a
+3. Optional but recommended for video downloads: `brew install ffmpeg` (Tributary can also fetch a
    verified ffmpeg build by itself — Settings → Video & streams → Check tools).
 
 ## Linux
@@ -60,26 +60,26 @@ the `data` folder next to it.
 **Debian / Ubuntu family**
 
 ```bash
-sudo apt install ./Prism_<version>_amd64.deb
+sudo apt install ./Tributary_<version>_amd64.deb
 ```
 
 **Fedora / openSUSE**
 
 ```bash
-sudo dnf install ./Prism-<version>-1.x86_64.rpm      # openSUSE: sudo zypper install ./Prism-*.rpm
+sudo dnf install ./Tributary-<version>-1.x86_64.rpm      # openSUSE: sudo zypper install ./Tributary-*.rpm
 ```
 
 The package needs any `ffmpeg` (`/usr/bin/ffmpeg`): Fedora's `ffmpeg-free` or the full
-`ffmpeg` from RPM Fusion both work, and Prism uses whichever is installed.
+`ffmpeg` from RPM Fusion both work, and Tributary uses whichever is installed.
 
 **AppImage (any distribution)**
 
 ```bash
-chmod +x Prism_<version>_amd64.AppImage
-./Prism_<version>_amd64.AppImage
+chmod +x Tributary_<version>_amd64.AppImage
+./Tributary_<version>_amd64.AppImage
 ```
 
-The deb/rpm packages register Prism with Chrome, Chromium, Edge and Firefox for all users;
+The deb/rpm packages register Tributary with Chrome, Chromium, Edge and Firefox for all users;
 the app itself also registers Brave, Vivaldi and Opera for your user on every start.
 `ffmpeg` is installed as a dependency of the deb/rpm packages (AppImage users: install
 `ffmpeg` from your distribution for video features).
@@ -94,8 +94,8 @@ yt-dlp (used for video sites) updates itself automatically in the background.
 
 ## Uninstalling
 
-* **Windows:** Settings → Apps → Prism → Uninstall (removes the browser registration too).
-* **macOS:** drag Prism from Applications to the Trash. Settings live in
-  `~/Library/Application Support/Prism` if you want to remove them as well.
-* **Linux:** `sudo apt remove prism` / `sudo dnf remove prism`; settings live in
-  `~/.local/share/prism`.
+* **Windows:** Settings → Apps → Tributary → Uninstall (removes the browser registration too).
+* **macOS:** drag Tributary from Applications to the Trash. Settings live in
+  `~/Library/Application Support/Tributary` if you want to remove them as well.
+* **Linux:** `sudo apt remove tributary` / `sudo dnf remove tributary`; settings live in
+  `~/.local/share/tributary`.

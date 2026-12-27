@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Prism Send: files and text to nearby devices on the same network, over HTTPS, speaking the open LocalSend protocol (v2)."
+description = "Tributary Send: files and text to nearby devices on the same network, over HTTPS, speaking the open LocalSend protocol (v2)."
 
 [dependencies]
 tokio = { workspace = true }

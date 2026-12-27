@@ -85,7 +85,7 @@ function noticeFor(err: NativeError): string {
       if (/sign in|log in|logged-in|login required|private/i.test(err.message)) {
         return t('videoLoginRequired');
       }
-      // Prism 1.0.6+ already answers in plain words; older apps pass yt-dlp's text through.
+      // Tributary 1.0.6+ already answers in plain words; older apps pass yt-dlp's text through.
       if (err.code === 'app_error' && !/yt-dlp/i.test(err.message) && err.message.length < 200) return err.message;
       return t('videoFormatsFailed');
   }

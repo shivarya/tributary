@@ -20,7 +20,7 @@ const DAYS = [tk("Mo"), tk("Tu"), tk("We"), tk("Th"), tk("Fr"), tk("Sa"), tk("Su
 const AFTER: { type: PostAction["type"]; label: string; icon: IconName }[] = [
   { type: "none", label: tk("Do nothing"), icon: "minus" },
   { type: "sound", label: tk("Play sound"), icon: "sound" },
-  { type: "exit", label: tk("Exit Prism"), icon: "close" },
+  { type: "exit", label: tk("Exit Tributary"), icon: "close" },
   { type: "sleep", label: tk("Sleep"), icon: "sleep" },
   { type: "hibernate", label: tk("Hibernate"), icon: "moon" },
   { type: "shutdown", label: tk("Shut down"), icon: "power" },
@@ -423,7 +423,7 @@ function QueueFiles({ id }: { id: string }) {
               onDragStart={(e) => {
                 if (!canReorder) return;
                 e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/x-prism-row", f.id);
+                e.dataTransfer.setData("text/x-tributary-row", f.id);
                 setDrag({ from: i, over: i });
               }}
               onDragOver={(e) => {

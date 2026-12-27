@@ -1,5 +1,5 @@
 // =============================================================================
-// Prism icon source — the single source of truth for the icon set.
+// Tributary icon source — the single source of truth for the icon set.
 // 24×24 grid · 1.75 stroke · round caps & joins · currentColor.
 // Keylines: circle r=9 (3–21), square 16 (4–20), portrait 14×17, landscape 18×14.
 // Live area 2–22; stroke edges stay ≥ 1.5 px from the canvas edge.
@@ -301,7 +301,7 @@ export const groups = {
     pipette: [p("M14.5 6.5 17.5 9.5"), p("M16 5a2.1 2.1 0 0 1 3 3l-1.5 1.5-3-3z"), p("M14.5 9.5 7 17l-3 1 1-3 7.5-7.5")],
   },
 
-  // Prism Send: sending to nearby devices.
+  // Tributary Send: sending to nearby devices.
   send: {
     send: [p(roundedPoly([[20.5, 3.5], [14, 20.5], [10.75, 13.25], [3.5, 10]], 0.9)), p("M20.5 3.5 10.75 13.25")],
     phone: [r(6.75, 2.75, 10.5, 18.5, 2.5), p("M10.75 18h2.5")],

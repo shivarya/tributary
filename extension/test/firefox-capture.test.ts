@@ -17,7 +17,7 @@ const downloads = {
   onDeterminingFilename: { addListener: (f: Listener) => void (on.determining = f) },
 };
 (globalThis as unknown as { browser: unknown }).browser = {
-  runtime: { id: 'prism@prismdl.site', getManifest: () => ({ version: '0.0.0' }) },
+  runtime: { id: 'tributary@shivarya.github.io', getManifest: () => ({ version: '0.0.0' }) },
   storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: { addListener: () => {} } },
   cookies: { getAll: async () => [], getAllCookieStores: async () => [] },
   i18n: { getMessage: () => '', getUILanguage: () => 'en' },
@@ -135,7 +135,7 @@ describe('Firefox capture', () => {
     await settle();
     expect(request).toHaveBeenCalledTimes(1);
     expect(downloads.cancel).not.toHaveBeenCalled();
-    created({ url: 'https://example.com/other.mkv', byExtensionId: 'prism@prismdl.site' });
+    created({ url: 'https://example.com/other.mkv', byExtensionId: 'tributary@shivarya.github.io' });
     await settle();
     expect(request).toHaveBeenCalledTimes(1);
   });

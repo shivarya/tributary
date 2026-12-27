@@ -1,5 +1,5 @@
-// Prism Send: files, folders and text to nearby devices on the same network. The service runs
-// in Rust (crates/prism-send) while the Prism Send window is open; this is its typed bridge and
+// Tributary Send: files, folders and text to nearby devices on the same network. The service runs
+// in Rust (crates/prism-send) while the Tributary Send window is open; this is its typed bridge and
 // the words the window uses.
 
 import type { IconName } from "../design/icons";
@@ -20,7 +20,7 @@ export interface SendDevice {
   fingerprint: string;
   /** Its certificate proved who it is. */
   verified: boolean;
-  /** Another Prism (big files go over several connections). */
+  /** Another Tributary (big files go over several connections). */
   prism: boolean;
   favourite: boolean;
   manual: boolean;
@@ -197,11 +197,11 @@ export const send = {
   respond: (request: string, accept: boolean, files: string[] | null, remember: boolean) => call<void>("send_respond", { request, accept, files, remember }),
   clearHistory: () => call<void>("send_clear_history"),
   inspect: (paths: string[]) => call<PathInfo[]>("send_inspect", { paths }),
-  /** Opens the Prism Send window (with files to send). */
+  /** Opens the Tributary Send window (with files to send). */
   open: (paths?: string[]) => call<void>("open_send", { paths: paths ?? null }),
 };
 
-/** Events from the service, for the Prism Send window. */
+/** Events from the service, for the Tributary Send window. */
 export async function onSendEvent(handler: (e: SendEvent) => void): Promise<() => void> {
   if (inTauri) return onAppEvent<SendEvent>("send-event", handler);
   return (await get()).subscribe(handler);
@@ -246,7 +246,7 @@ export function sendProblem(code: string | null | undefined, device = ""): strin
     case "noNetwork":
       return t("This computer isn’t connected to a network. Connect to Wi‑Fi or a cable, then the devices nearby show up.");
     case "portBusy":
-      return t("Prism Send couldn’t start: another app is using its network port.");
+      return t("Tributary Send couldn’t start: another app is using its network port.");
     case "declined":
       return t("{device} declined.", { device });
     case "busy":
@@ -281,11 +281,11 @@ export function sendProblem(code: string | null | undefined, device = ""): strin
     case "someFailed":
       return t("Some files didn’t arrive.");
     case "notCompatible":
-      return t("{device} answered in a way Prism doesn’t understand.", { device });
+      return t("{device} answered in a way Tributary doesn’t understand.", { device });
     case "noDevice":
       return t("That device isn’t in the list any more.");
     case "notRunning":
-      return t("Prism Send isn’t running.");
+      return t("Tributary Send isn’t running.");
     case "nothingToSend":
       return t("There’s nothing to send.");
     case "badAddress":

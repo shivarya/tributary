@@ -7,8 +7,8 @@
 //! never count as the browser extension.
 //!
 //! Before it sends anything, the host makes sure the server on that port is this app and not
-//! another program that took the port after Prism quit without removing `ipc.json`
-//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-Prism-Challenge` header is answered with
+//! another program that took the port after Tributary quit without removing `ipc.json`
+//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-Tributary-Challenge` header is answered with
 //! a `proof`, an HMAC of the challenge under the token, which only a holder of the token can
 //! compute. `challenge: true` in `ipc.json` tells the host to ask; without it (an older app)
 //! the host goes on as before.
@@ -44,13 +44,13 @@ pub struct IpcInfo {
     pub token: String,
     pub pid: u32,
     pub version: String,
-    /// `/v1/health` answers an `X-Prism-Challenge` with a `proof` (see the module docs).
+    /// `/v1/health` answers an `X-Tributary-Challenge` with a `proof` (see the module docs).
     #[serde(default)]
     pub challenge: bool,
 }
 
 /// Header of a health check that asks the app to prove it holds the token.
-pub const CHALLENGE_HEADER: &str = "x-prism-challenge";
+pub const CHALLENGE_HEADER: &str = "x-tributary-challenge";
 
 /// Longest challenge answered (the host sends 64 hex digits).
 const MAX_CHALLENGE: usize = 128;
@@ -118,7 +118,7 @@ impl IpcServer {
             .route("/v1/control", post(control))
             .route("/v1/address-refresh", get(|| async {
                 ([ ("cache-control", "no-store"), ("referrer-policy", "no-referrer") ],
-                 "Prism is waiting for the browser extension. Return to Prism to paste a new address if this tab does not open the source page.")
+                 "Tributary is waiting for the browser extension. Return to Tributary to paste a new address if this tab does not open the source page.")
             }))
             .with_state(state);
         let (tx, rx) = tokio::sync::oneshot::channel::<()>();
@@ -199,7 +199,7 @@ async fn health(
     headers: HeaderMap,
 ) -> (StatusCode, Json<serde_json::Value>) {
     // Health is unauthenticated on purpose (the host polls it while launching the app),
-    // but only reveals that Prism runs; the version is shown to authenticated callers.
+    // but only reveals that Tributary runs; the version is shown to authenticated callers.
     let authed = authorized(&state, &headers);
     let mut body = if authed {
         serde_json::json!({"ok": true, "app": "prism", "version": env!("CARGO_PKG_VERSION")})

@@ -54,7 +54,7 @@ export function Onboarding() {
           </button>
         ) : (
           <button type="button" className="btn btn--primary" onClick={finish} data-autofocus>
-            {t("Start using Prism")}
+            {t("Start using Tributary")}
           </button>
         )}
       </footer>
@@ -67,9 +67,9 @@ function Welcome() {
     <div className="onboard__hero">
       <BrandTile size={84} />
       <h1>
-        {t("One beam.")} <span className="prism-text">{t("Many rays.")}</span>
+        {t("Many streams.")} <span className="prism-text">{t("One river.")}</span>
       </h1>
-      <p>{t("Prism splits every download into parallel segments, resumes where it stopped and grabs videos from the pages you visit. Three quick steps and you are ready.")}</p>
+      <p>{t("Tributary splits every download into parallel segments, resumes where it stopped and grabs videos from the pages you visit. Three quick steps and you are ready.")}</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ function Browser() {
     <>
       <h2>{t("Connect your browser")}</h2>
       <p className="text-secondary">
-        {t("Add the Prism extension to your browser once — then clicking a download link, or the “{button}” button on a page, sends it straight to Prism. It takes about a minute.", {
+        {t("Add the Tributary extension to your browser once — then clicking a download link, or the “{button}” button on a page, sends it straight to Tributary. It takes about a minute.", {
           button: "Download video",
         })}
       </p>
@@ -172,7 +172,7 @@ function GuideOffer() {
         <Icon name="settings" size={18} />
       </span>
       <div className="onboard__startxt">
-        <b>{t("Want to set Prism up your way?")}</b>
+        <b>{t("Want to set Tributary up your way?")}</b>
         <span className="t-small text-secondary">{t("The setup guide walks you through language, look, layout and downloads. It takes a minute.")}</span>
       </div>
       <button
@@ -189,7 +189,7 @@ function GuideOffer() {
   );
 }
 
-/** A friendly, skippable ask: Prism is free, and stars on GitHub help people find it. */
+/** A friendly, skippable ask: Tributary is free, and stars on GitHub help people find it. */
 function StarCard() {
   const [thanks, setThanks] = useState(false);
   return (
@@ -198,7 +198,7 @@ function StarCard() {
         <Icon name="star" size={18} />
       </span>
       <div className="onboard__startxt">
-        <b>{thanks ? t("Thank you!") : t("Like Prism?")}</b>
+        <b>{thanks ? t("Thank you!") : t("Like Tributary?")}</b>
         <span className="t-small text-secondary">{t("It’s free and open source. A star on GitHub helps more people find it.")}</span>
       </div>
       <button

@@ -82,14 +82,14 @@ const PRESETS: { id: PresetId; title: string; text: string; patch: Patch; detail
   {
     id: "balanced",
     title: tk("Balanced"),
-    text: tk("Prism as it comes: everything at hand, nothing in the way."),
+    text: tk("Tributary as it comes: everything at hand, nothing in the way."),
     patch: { appearance: { density: "comfortable", compactView: false, showCategories: true, hiddenTools: [], hiddenSidebar: [] } },
     details: true,
   },
   {
     id: "power",
     title: tk("Power user"),
-    text: tk("A dense list with the details open, 16 connections per file, and downloads that continue when Prism starts."),
+    text: tk("A dense list with the details open, 16 connections per file, and downloads that continue when Tributary starts."),
     patch: {
       appearance: { density: "compact", compactView: false, showCategories: true, hiddenTools: [], hiddenSidebar: [] },
       downloads: { defaultConnections: 16, continueOnStart: true },
@@ -354,7 +354,7 @@ function Start({ draft, onPreset }: { draft: Draft; onPreset: (p: (typeof PRESET
   const on = presetOf(draft);
   return (
     <>
-      <Head title={t("Set Prism up your way")} text={t("Pick a starting point, then change what you like on the next steps. Nothing is saved until the end, and Cancel puts everything back.")} />
+      <Head title={t("Set Tributary up your way")} text={t("Pick a starting point, then change what you like on the next steps. Nothing is saved until the end, and Cancel puts everything back.")} />
       <div className="gpresets" role="radiogroup" aria-label={t("Starting point")}>
         {PRESETS.map((p) => {
           const a = merge(draft.s, p.patch).appearance;
@@ -387,11 +387,11 @@ function Language({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
   const name = LANGUAGES.find((l) => l.code === code)?.name;
   return (
     <>
-      <Head title={t("Language")} text={t("Turn the dial, scroll or use the arrow keys. Prism switches to the new language when you save.")} />
+      <Head title={t("Language")} text={t("Turn the dial, scroll or use the arrow keys. Tributary switches to the new language when you save.")} />
       <div className="card glang">
         <LanguageGlobe value={code} onChange={(v) => set({ general: { language: v } })} />
         <p className="guide__note t-small text-tertiary">
-          <Icon name="globe" size={13} /> {code ? t("Prism will speak {language}.", { language: name ?? code }) : t("Prism follows your system’s language.")}
+          <Icon name="globe" size={13} /> {code ? t("Tributary will speak {language}.", { language: name ?? code }) : t("Tributary follows your system’s language.")}
         </p>
       </div>
     </>
@@ -408,7 +408,7 @@ function Look({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
   ] as const;
   return (
     <>
-      <Head title={t("Look")} text={t("Prism changes as you pick, so you can see it right away.")} />
+      <Head title={t("Look")} text={t("Tributary changes as you pick, so you can see it right away.")} />
       <Card title={t("Theme")}>
         <div className="themes">
           {themes.map(([v, label, cls]) => (
@@ -552,7 +552,7 @@ function Downloads({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
   const conn = CONNECTIONS.includes(d.defaultConnections as (typeof CONNECTIONS)[number]) ? String(d.defaultConnections) : "other";
   return (
     <>
-      <Head title={t("Downloads")} text={t("Where files go and how Prism fetches them.")} />
+      <Head title={t("Downloads")} text={t("Where files go and how Tributary fetches them.")} />
       <Card>
         <Row title={t("Default folder")} hint={d.defaultDir}>
           <button type="button" className="btn" onClick={() => void pickFolder(d.defaultDir).then((p) => p && set({ downloads: { defaultDir: p } }))}>
@@ -600,7 +600,7 @@ function Downloads({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
           />
         </Row>
         <Toggle title={t("Start downloads automatically")} value={d.autoStart} onChange={(v) => set({ downloads: { autoStart: v } })} />
-        <Toggle title={t("Continue downloads when Prism starts")} hint={t("What was downloading or waiting in a queue when Prism closed starts again")} value={d.continueOnStart ?? false} onChange={(v) => set({ downloads: { continueOnStart: v } })} />
+        <Toggle title={t("Continue downloads when Tributary starts")} hint={t("What was downloading or waiting in a queue when Tributary closed starts again")} value={d.continueOnStart ?? false} onChange={(v) => set({ downloads: { continueOnStart: v } })} />
       </Card>
       <Card title={t("When a download finishes")}>
         <Toggle title={t("Extract archives when they finish")} hint={t("ZIP, 7z, RAR and tar files go into a new folder named after the archive, next to it.")} value={draft.s.archives?.autoExtract ?? false} onChange={(v) => set({ archives: { autoExtract: v } })} />
@@ -620,7 +620,7 @@ function Windows({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
   const mac = IS_MAC;
   return (
     <>
-      <Head title={t("Windows & sounds")} text={t("What pops up while you download, and how Prism starts.")} />
+      <Head title={t("Windows & sounds")} text={t("What pops up while you download, and how Tributary starts.")} />
       <Card>
         <Toggle title={t("Show the Download File dialog")} hint={t("Off = new downloads start immediately with default settings")} value={g.showCaptureDialog} onChange={(v) => set({ general: { showCaptureDialog: v } })} />
         {g.showCaptureDialog && (
@@ -633,7 +633,7 @@ function Windows({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
       <Card>
         <Toggle title={t("Launch at startup")} hint={mac ? t("Opens at login and waits in the menu bar") : t("Start with Windows, minimized to the tray")} value={g.launchAtStartup} onChange={(v) => set({ general: { launchAtStartup: v } })} />
         <Toggle
-          title={mac ? t("Close button keeps Prism in the menu bar") : t("Close button hides to the tray")}
+          title={mac ? t("Close button keeps Tributary in the menu bar") : t("Close button hides to the tray")}
           hint={mac ? t("Downloads keep running; quit from the menu bar icon") : t("Downloads keep running; quit from the tray menu")}
           value={g.closeToTray}
           onChange={(v) => set({ general: { closeToTray: v } })}
@@ -641,7 +641,7 @@ function Windows({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
         <Toggle title={t("Watch the clipboard for links")} value={draft.s.clipboard.monitor} onChange={(v) => set({ clipboard: { monitor: v } })} />
         <Toggle
           title={t("Show announcements")}
-          hint={t("Now and then, news from Prism's authors, like a new community or a survey. Prism downloads one small file from GitHub for them and sends nothing about you.")}
+          hint={t("Now and then, news from Tributary's authors, like a new community or a survey. Tributary downloads one small file from GitHub for them and sends nothing about you.")}
           value={draft.s.announcements?.enabled ?? true}
           onChange={(v) => set({ announcements: { enabled: v } })}
         />
@@ -666,7 +666,7 @@ function describe(before: Draft, draft: Draft): Line[] {
   };
   const lang = (c: string) => (c ? (LANGUAGES.find((l) => l.code === c)?.name ?? c) : t("Same as the system"));
   const theme = (v: string) => (v === "light" ? t("Light") : v === "dark" ? t("Dark") : t("Match system"));
-  const accent = (v: string) => (v === "custom" ? t("Custom") : t(ACCENTS.find(([id]) => id === (v || "prism"))?.[1] ?? "Prism"));
+  const accent = (v: string) => (v === "custom" ? t("Custom") : t(ACCENTS.find(([id]) => id === (v || "prism"))?.[1] ?? "Tributary"));
   const hidden = (list: string[] | undefined) => (list?.length ? t("{count} hidden", { count: list.length }) : t("All shown"));
   const percent = (n: number | undefined) => new Intl.NumberFormat(getLocale(), { style: "percent" }).format((n ?? 100) / 100);
   add("language", t("Language"), a.general.language, b.general.language, lang);
@@ -688,7 +688,7 @@ function describe(before: Draft, draft: Draft): Line[] {
   add("downloads", t("Connections per download"), a.downloads.defaultConnections, b.downloads.defaultConnections);
   add("downloads", t("Downloads at once"), a.downloads.maxSimultaneous, b.downloads.maxSimultaneous, (v: number) => (v ? String(v) : t("No limit")));
   add("downloads", t("Start downloads automatically"), a.downloads.autoStart, b.downloads.autoStart, onOff);
-  add("downloads", t("Continue downloads when Prism starts"), !!a.downloads.continueOnStart, !!b.downloads.continueOnStart, onOff);
+  add("downloads", t("Continue downloads when Tributary starts"), !!a.downloads.continueOnStart, !!b.downloads.continueOnStart, onOff);
   add("downloads", t("Extract archives when they finish"), a.archives?.autoExtract ?? false, b.archives?.autoExtract ?? false, onOff);
   add("downloads", t("Open finished files"), !!a.downloads.openWhenFinished, !!b.downloads.openWhenFinished, onOff);
   add("windows", t("Show the Download File dialog"), a.general.showCaptureDialog, b.general.showCaptureDialog, onOff);
@@ -697,7 +697,7 @@ function describe(before: Draft, draft: Draft): Line[] {
   add("windows", t("Show the completion dialog"), a.general.showCompletionDialog, b.general.showCompletionDialog, onOff);
   add("windows", t("Play a sound when a download finishes"), a.sounds.enabled && a.sounds.onComplete, b.sounds.enabled && b.sounds.onComplete, onOff);
   add("windows", t("Launch at startup"), a.general.launchAtStartup, b.general.launchAtStartup, onOff);
-  add("windows", IS_MAC ? t("Close button keeps Prism in the menu bar") : t("Close button hides to the tray"), a.general.closeToTray, b.general.closeToTray, onOff);
+  add("windows", IS_MAC ? t("Close button keeps Tributary in the menu bar") : t("Close button hides to the tray"), a.general.closeToTray, b.general.closeToTray, onOff);
   add("windows", t("Watch the clipboard for links"), a.clipboard.monitor, b.clipboard.monitor, onOff);
   add("windows", t("Show announcements"), a.announcements?.enabled ?? true, b.announcements?.enabled ?? true, onOff);
   return lines;

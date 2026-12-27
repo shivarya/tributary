@@ -20,7 +20,7 @@ pub enum ItemKind {
     Dash,
     Video,
     Torrent,
-    /// A file another device sent with Prism Send: finished, never downloaded.
+    /// A file another device sent with Tributary Send: finished, never downloaded.
     Received,
 }
 

@@ -1,10 +1,10 @@
 // End-to-end test: real Chromium (Playwright's build) + unpacked extension +
-// real prism-native-host binary + mock app.
+// real tributary-native-host binary + mock app.
 //
 //   npm run build && cargo build -p prism-native-host --release && npm run e2e
 //
-// Env: PRISM_E2E_HEADED=1 to watch, PRISM_HOST_EXE=<path> to use another host binary,
-//      PRISM_E2E_BROWSERS=chromium[,chrome] registry keys to register (Windows).
+// Env: TRIBUTARY_E2E_HEADED=1 to watch, TRIBUTARY_HOST_EXE=<path> to use another host binary,
+//      TRIBUTARY_E2E_BROWSERS=chromium[,chrome] registry keys to register (Windows).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -20,15 +20,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const shots = join(here, 'artifacts');
 const extDir = resolve(here, '..', 'build', 'chromium');
 const repo = resolve(here, '..', '..');
-const EXPECTED_ID = 'mmcdeiglkbfbicdjboocmhehodogilfl';
+const EXPECTED_ID = 'aaofnbphacmpkokjnmdmkodggbgnibnp';
 const hostExe =
-  process.env.PRISM_HOST_EXE ??
-  [join(repo, 'target', 'release', 'prism-native-host.exe'), join(repo, 'target', 'release', 'prism-native-host'), join(repo, 'target', 'debug', 'prism-native-host.exe'), join(repo, 'target', 'debug', 'prism-native-host')].find(existsSync);
-const headed = process.env.PRISM_E2E_HEADED === '1';
+  process.env.TRIBUTARY_HOST_EXE ??
+  [join(repo, 'target', 'release', 'tributary-native-host.exe'), join(repo, 'target', 'release', 'tributary-native-host'), join(repo, 'target', 'debug', 'tributary-native-host.exe'), join(repo, 'target', 'debug', 'tributary-native-host')].find(existsSync);
+const headed = process.env.TRIBUTARY_E2E_HEADED === '1';
 // Optional: a specific Chromium/Chrome-for-Testing executable (branded Chrome/Edge can't side-load extensions).
-const chromePath = process.env.PRISM_E2E_CHROME_PATH;
+const chromePath = process.env.TRIBUTARY_E2E_CHROME_PATH;
 // Playwright's Chromium (a Chrome for Testing build) reads HKCU\Software\Chromium\NativeMessagingHosts.
-const browsers = process.env.PRISM_E2E_BROWSERS ?? 'chromium';
+const browsers = process.env.TRIBUTARY_E2E_BROWSERS ?? 'chromium';
 
 if (!existsSync(join(extDir, 'manifest.json'))) throw new Error('build the extension first: npm run build');
 if (!hostExe) throw new Error('build the host first: cargo build -p prism-native-host --release');
@@ -65,7 +65,7 @@ async function until(fn, timeoutMs = 5000, what = 'condition') {
 }
 
 // ---- registry backup/restore (Windows) -----------------------------------------
-const REG_KEYS = { chromium: 'HKCU\\Software\\Chromium\\NativeMessagingHosts\\dev.prism.host', chrome: 'HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\dev.prism.host' };
+const REG_KEYS = { chromium: 'HKCU\\Software\\Chromium\\NativeMessagingHosts\\io.github.shivarya.tributary.host', chrome: 'HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\io.github.shivarya.tributary.host' };
 function regRead(key) {
   try {
     const out = execFileSync('reg', ['query', key, '/ve'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -106,7 +106,7 @@ let context;
 let mock;
 let site;
 
-console.log(`Prism e2e\n  extension: ${extDir}\n  host:      ${hostExe}\n  temp:      ${tmp}`);
+console.log(`Tributary e2e\n  extension: ${extDir}\n  host:      ${hostExe}\n  temp:      ${tmp}`);
 try {
   mock = await startMockApp(dataDir);
   site = await startSite();
@@ -119,7 +119,7 @@ try {
   }
   const reg = execFileSync(hostExe, ['register', '--browsers', browsers, '--manifest-dir', nmDir, '--extension-id-chrome', EXPECTED_ID], {
     encoding: 'utf8',
-    env: { ...process.env, PRISM_DATA_DIR: dataDir },
+    env: { ...process.env, TRIBUTARY_DATA_DIR: dataDir },
   });
   const regStatus = JSON.parse(reg);
   assert.ok(regStatus.every((s) => s.registered && s.pointsToThisHost), `registration failed: ${reg}`);
@@ -132,7 +132,7 @@ try {
     acceptDownloads: true,
     downloadsPath: dlDir,
     args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`],
-    env: { ...process.env, PRISM_DATA_DIR: dataDir, PRISM_APP_PATH: join(tmp, 'no-app.exe'), PRISM_HOST_DEBUG: '1' },
+    env: { ...process.env, TRIBUTARY_DATA_DIR: dataDir, TRIBUTARY_APP_PATH: join(tmp, 'no-app.exe'), TRIBUTARY_HOST_DEBUG: '1' },
     viewport: { width: 1280, height: 900 },
   });
   const sw = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker', { timeout: 10000 }));
@@ -263,7 +263,7 @@ try {
   });
 
   await step('(1c) a download another site starts gets no SameSite=Strict cookie; one the site starts keeps it', async () => {
-    // GHSA-v77r-x9qx-wgpx: Prism must not add the Strict cookies the browser withheld from a cross-site request.
+    // GHSA-v77r-x9qx-wgpx: Tributary must not add the Strict cookies the browser withheld from a cross-site request.
     const u = new URL(site.origin);
     await context.addCookies([{ name: 'strictsess', value: 's1', domain: u.hostname, path: '/', sameSite: 'Strict', httpOnly: true }]);
     const evil = await context.newPage();
@@ -282,7 +282,7 @@ try {
     const noref = (await mock.waitFor((m) => m.type === 'download' && m.url.includes('from=noref'), 4000, { since })).msg;
     assert.ok(!/(^|; )strictsess=/.test(noref.cookies), `Strict cookie added without a referrer: ${noref.cookies}`);
     await evil.close();
-    // The site's own link: the browser sends the Strict cookie itself, and Prism keeps it.
+    // The site's own link: the browser sends the Strict cookie itself, and Tributary keeps it.
     await page.goto(`${site.origin}/`);
     since = Date.now();
     await page.click('#zip');
@@ -303,13 +303,13 @@ try {
     const box = await page.locator('#vid').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2 + 5);
-    const pill = page.locator('[data-prism-video-button] .pill');
+    const pill = page.locator('[data-tributary-video-button] .pill');
     await pill.waitFor({ state: 'visible', timeout: 3000 });
     const pillBox = await pill.boundingBox();
     assert.ok(pillBox.x + pillBox.width <= box.x + box.width + 1, 'pill should align to the right edge of the video');
     const since = Date.now();
     await pill.click();
-    const item = page.locator('[data-prism-video-button] .item').first();
+    const item = page.locator('[data-tributary-video-button] .item').first();
     await item.waitFor({ state: 'visible', timeout: 3000 });
     const label = await item.locator('.l').textContent();
     await page.screenshot({ path: join(shots, 'video-button-menu.png'), clip: { x: box.x - 20, y: Math.max(0, box.y - 70), width: box.width + 40, height: box.height + 90 } });
@@ -321,7 +321,7 @@ try {
     assert.equal(msg.streams[0].kind, 'direct');
     assert.equal(msg.streams[0].size, 300 * 1024);
     assert.match(msg.cookies, /session=abc123/);
-    await page.locator('[data-prism-video-button] .pill.done').waitFor({ timeout: 2000 });
+    await page.locator('[data-tributary-video-button] .pill.done').waitFor({ timeout: 2000 });
     return `menu item "${label}"`;
   });
 
@@ -331,12 +331,12 @@ try {
     const box = await page.locator('#vid').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2 + 5);
-    const pill = page.locator('[data-prism-video-button] .pill');
+    const pill = page.locator('[data-tributary-video-button] .pill');
     await pill.waitFor({ state: 'visible', timeout: 3000 });
     let since = Date.now();
     // What a hostile page can do: reach into the open shadow root and click from script.
     const expanded = await page.evaluate(async () => {
-      const root = document.querySelector('[data-prism-video-button]').shadowRoot;
+      const root = document.querySelector('[data-tributary-video-button]').shadowRoot;
       root.querySelector('.pill').click();
       await new Promise((r) => setTimeout(r, 900));
       return root.querySelector('.pill').getAttribute('aria-expanded');
@@ -344,11 +344,11 @@ try {
     assert.notEqual(expanded, 'true', 'a synthetic click opened the menu');
     // The user opens the menu; the page then clicks a format from script.
     await pill.click();
-    const items = page.locator('[data-prism-video-button] .item');
+    const items = page.locator('[data-tributary-video-button] .item');
     await items.first().waitFor({ state: 'visible', timeout: 4000 });
     since = Date.now();
     await page.evaluate(() => {
-      for (const b of document.querySelector('[data-prism-video-button]').shadowRoot.querySelectorAll('.item')) b.click();
+      for (const b of document.querySelector('[data-tributary-video-button]').shadowRoot.querySelectorAll('.item')) b.click();
     });
     await sleep(1000);
     assert.ok(!mock.messages.some((m) => m.receivedAt >= since && (m.msg.type === 'video' || m.msg.type === 'probeVideo')), 'a synthetic click on a format reached the app');
@@ -371,12 +371,12 @@ try {
       const box = await feed.locator('#post').boundingBox();
       await feed.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await feed.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2 + 5);
-      const pill = feed.locator('[data-prism-video-button] .pill');
+      const pill = feed.locator('[data-tributary-video-button] .pill');
       await pill.waitFor({ state: 'visible', timeout: 3000 });
       await pill.click();
-      const items = feed.locator('[data-prism-video-button] .item');
+      const items = feed.locator('[data-tributary-video-button] .item');
       await items.first().waitFor({ state: 'visible', timeout: 3000 });
-      const menu = await feed.locator('[data-prism-video-button] .menu > *').evaluateAll((els) => els.map((e) => `${e.className}: ${e.textContent.trim()}`));
+      const menu = await feed.locator('[data-tributary-video-button] .menu > *').evaluateAll((els) => els.map((e) => `${e.className}: ${e.textContent.trim()}`));
       await feed.screenshot({ path: join(shots, 'video-button-feed.png'), clip: { x: box.x - 20, y: Math.max(0, box.y - 70), width: box.width + 40, height: box.height + 140 } });
       const groups = menu.filter((l) => l.startsWith('group:'));
       assert.equal(groups[0], 'group: This video', `menu: ${menu.join(' | ')}`);
@@ -414,13 +414,13 @@ try {
         const since = Date.now();
         await hp.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await hp.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2 + 5);
-        const pill = hp.locator('[data-prism-video-button] .pill');
+        const pill = hp.locator('[data-tributary-video-button] .pill');
         await pill.waitFor({ state: 'visible', timeout: 3000 });
         const clicked = Date.now();
         await pill.click();
-        await hp.locator('[data-prism-video-button] .item').first().waitFor({ state: 'visible', timeout: 8000 });
+        await hp.locator('[data-tributary-video-button] .item').first().waitFor({ state: 'visible', timeout: 8000 });
         const waited = Date.now() - clicked;
-        const labels = await hp.locator('[data-prism-video-button] .item .l').allTextContents();
+        const labels = await hp.locator('[data-tributary-video-button] .item .l').allTextContents();
         return { since, waited, labels };
       };
 
@@ -434,7 +434,7 @@ try {
       assert.match(probe.cookies, /(^|; )strictsess=s1(;|$)/, `the site's own manifest lost the Strict cookie: ${probe.cookies}`);
       await hp.screenshot({ path: join(shots, 'video-button-hls.png') });
       const since = Date.now();
-      await hp.locator('[data-prism-video-button] .item', { hasText: '720p' }).click();
+      await hp.locator('[data-tributary-video-button] .item', { hasText: '720p' }).click();
       const { msg } = await mock.waitFor((m) => m.type === 'video', 3000, { since });
       assert.equal(msg.streams.length, 1);
       assert.equal(msg.streams[0].url, master);
@@ -468,15 +468,15 @@ try {
     const box = await page.locator('#vid').boundingBox();
     await page.mouse.move(box.x + 100, box.y + 100);
     await page.mouse.move(box.x + 120, box.y + 110);
-    const pill = page.locator('[data-prism-video-button] .pill');
+    const pill = page.locator('[data-tributary-video-button] .pill');
     await pill.waitFor({ state: 'visible', timeout: 3000 });
     const since = Date.now();
     await pill.click();
     const { msg: probe } = await mock.waitFor((m) => m.type === 'probeVideo', 3000, { since });
     assert.equal(probe.pageUrl, `${site.origin}/`);
-    const item = page.locator('[data-prism-video-button] .item', { hasText: '1080p' });
+    const item = page.locator('[data-tributary-video-button] .item', { hasText: '1080p' });
     await item.waitFor({ state: 'visible', timeout: 3000 });
-    const labels = await page.locator('[data-prism-video-button] .item .l').allTextContents();
+    const labels = await page.locator('[data-tributary-video-button] .item .l').allTextContents();
     await page.screenshot({ path: join(shots, 'video-button-formats.png'), clip: { x: box.x - 20, y: Math.max(0, box.y - 70), width: box.width + 40, height: box.height + 90 } });
     await item.click();
     const { msg } = await mock.waitFor((m) => m.type === 'video' && m.formatId, 3000, { since });
@@ -490,16 +490,18 @@ try {
     return `menu: ${labels.join(' | ')}`;
   });
 
-  // LinkedIn locks accounts whose session is used elsewhere (ACCOUNT_LOCK_SITES, 1.2.14): Prism never
-  // reads its pages ahead (no probeVideo), the menu lists the hovered video's own sources and the
-  // pick sends that file. Which post a card belongs to is covered by the linkedin* unit tests.
+  // LinkedIn locks accounts whose session is used elsewhere (ACCOUNT_LOCK_SITES, 1.2.14): Tributary
+  // reads its pages without the session (no cookies in probeVideo or video), the
+  // pick names the hovered post. Which post a card belongs to is also covered by the linkedin* unit tests.
   const pickOnLinkedIn = async (p, since) => {
-    const item = p.locator('[data-prism-video-button] .item').first();
+    const item = p.locator('[data-tributary-video-button] .item').first();
     await item.waitFor({ state: 'visible', timeout: 3000 });
     await item.click();
     const { msg } = await mock.waitFor((m) => m.type === 'video', 3000, { since });
-    assert.ok(!mock.messages.some((m) => m.receivedAt >= since && m.msg.type === 'probeVideo'), 'LinkedIn is never read ahead');
-    return /\/media\/([\w-]+\.mp4)/.exec(JSON.stringify(msg))?.[1];
+    const sent = mock.messages.filter((m) => m.receivedAt >= since && ['probeVideo', 'video'].includes(m.msg.type));
+    assert.ok(sent.every((m) => !m.msg.cookies), 'LinkedIn cookies never leave the browser');
+    // The post as the app gets it, without the site and the final slash.
+    return new URL(msg.pageUrl).pathname.replace(/\/$/, '');
   };
 
   await step('(2c) on a video-site timeline the app reads the hovered post, not the timeline page', async () => {
@@ -515,13 +517,13 @@ try {
       const box = await tl.locator('#t2').boundingBox();
       await tl.mouse.move(box.x + 100, box.y + 100);
       await tl.mouse.move(box.x + 120, box.y + 110);
-      const pill = tl.locator('[data-prism-video-button] .pill');
+      const pill = tl.locator('[data-tributary-video-button] .pill');
       await pill.waitFor({ state: 'visible', timeout: 3000 });
       const since = Date.now();
       await pill.click();
       const { msg: probe } = await mock.waitFor((m) => m.type === 'probeVideo', 3000, { since });
       assert.equal(probe.pageUrl, `${site.origin}/bob/status/222`);
-      const item = tl.locator('[data-prism-video-button] .item', { hasText: '720p' });
+      const item = tl.locator('[data-tributary-video-button] .item', { hasText: '720p' });
       await item.waitFor({ state: 'visible', timeout: 3000 });
       await item.click();
       const { msg } = await mock.waitFor((m) => m.type === 'video' && m.formatId, 3000, { since });
@@ -545,7 +547,7 @@ try {
         const b = await p.locator(sel).boundingBox();
         await p.mouse.move(b.x + 100, b.y + 100);
         await p.mouse.move(b.x + 120, b.y + 110);
-        const pl = p.locator('[data-prism-video-button] .pill');
+        const pl = p.locator('[data-tributary-video-button] .pill');
         await pl.waitFor({ state: 'visible', timeout: 3000 });
         const t = Date.now();
         await pl.click();
@@ -557,8 +559,7 @@ try {
         const { msg: pr } = await mock.waitFor((m) => m.type === 'probeVideo', 3000, { since: t });
         probed.push(pr.pageUrl.replace(site.origin, ''));
       }
-      // The feed post offers its best quality first (its data-sources).
-      assert.deepEqual(probed, ['/reel/R1abc', 'post-720p.mp4']);
+      assert.deepEqual(probed, ['/reel/R1abc', '/feed/update/urn:li:activity:7000000000000000002']);
       // LinkedIn's newer UI, served as www.linkedin.com/search/...: the id comes from the text
       // block in the video's own card, never from a neighbouring card; in a repost the original
       // post (closest to the video); without any text the page itself.
@@ -578,14 +579,15 @@ try {
         const t = Date.now();
         await li.mouse.move(b.x + 100, b.y + 100);
         await li.mouse.move(b.x + 120, b.y + 110);
-        const pl = li.locator('[data-prism-video-button] .pill');
+        const pl = li.locator('[data-tributary-video-button] .pill');
         await pl.waitFor({ state: 'visible', timeout: 3000 });
         await pl.click();
         fromCards.push(await pickOnLinkedIn(li, t));
       }
       await li.close();
-      // Each card's own video, never a neighbour's.
-      assert.deepEqual(fromCards, ['post-360p.mp4', 'clip.mp4', 'post-640p.mp4']);
+      // Each card's own post (of a repost, the original), never a neighbour's; without one, the page.
+      const urn = '/feed/update/urn:li:';
+      assert.deepEqual(fromCards, [`${urn}share:7500000000000000033`, `${urn}ugcPost:7500000000000000011`, '/search/results/content']);
       // While a slow post is being read, "Best quality" is offered at once and sends `best`.
       const slow = await context.newPage();
       await slow.goto(`${site.origin}/home`);
@@ -593,14 +595,14 @@ try {
       const sb = await slow.locator('#t4').boundingBox();
       await slow.mouse.move(sb.x + 100, sb.y + 100);
       await slow.mouse.move(sb.x + 120, sb.y + 110);
-      const sp = slow.locator('[data-prism-video-button] .pill');
+      const sp = slow.locator('[data-tributary-video-button] .pill');
       await sp.waitFor({ state: 'visible', timeout: 3000 });
       const t0 = Date.now();
       await sp.click();
-      const bestItem = slow.locator('[data-prism-video-button] .item[data-id="best"]');
+      const bestItem = slow.locator('[data-tributary-video-button] .item[data-id="best"]');
       await bestItem.waitFor({ state: 'visible', timeout: 1000 });
       const shownAfter = Date.now() - t0;
-      const loading = await slow.locator('[data-prism-video-button] .loading').count();
+      const loading = await slow.locator('[data-tributary-video-button] .loading').count();
       await bestItem.click();
       const { msg: bestMsg } = await mock.waitFor((m) => m.type === 'video' && m.formatId === 'best', 3000, { since: t0 });
       assert.equal(bestMsg.pageUrl, `${site.origin}/carol/status/333`);
@@ -613,7 +615,7 @@ try {
     }
   });
 
-  await step('(2d) context menu "Download with Prism" on a blob: video opens the page menu (or the app)', async () => {
+  await step('(2d) context menu "Download with Tributary" on a blob: video opens the page menu (or the app)', async () => {
     const bp = await context.newPage();
     try {
       await bp.goto(`${site.origin}/blob.html`);
@@ -630,7 +632,7 @@ try {
           return tab.id;
         }, [site.origin, src, id]);
       await click();
-      const items = bp.locator('[data-prism-video-button] .item');
+      const items = bp.locator('[data-tributary-video-button] .item');
       await items.first().waitFor({ state: 'visible', timeout: 3000 });
       const labels = await items.locator('.d').allTextContents();
       assert.ok(labels.includes('clip.mp4'), `menu: ${labels.join(' | ')}`);
@@ -730,7 +732,7 @@ try {
       let since = Date.now();
       await row.locator('[data-act="media"]').click();
       const { msg } = await mock.waitFor((m) => JSON.stringify(m).includes('post-360p.mp4'), 3000, { since });
-      // After the "Sent to Prism" note has gone.
+      // After the "Sent to Tributary" note has gone.
       await popup.locator('.toast.show').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
       await until(async () => !(await popup.locator('.toast.show').count()), 4000, 'the toast to go');
       await popupShot(popup, join(shots, 'popup-streams.png'));
@@ -797,7 +799,7 @@ try {
   await mock?.close().catch(() => {});
   await site?.close().catch(() => {});
   try {
-    execFileSync(hostExe, ['unregister', '--browsers', browsers, '--manifest-dir', nmDir], { stdio: 'ignore', env: { ...process.env, PRISM_DATA_DIR: dataDir } });
+    execFileSync(hostExe, ['unregister', '--browsers', browsers, '--manifest-dir', nmDir], { stdio: 'ignore', env: { ...process.env, TRIBUTARY_DATA_DIR: dataDir } });
   } catch {
     /* ignore */
   }

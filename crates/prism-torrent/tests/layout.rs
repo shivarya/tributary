@@ -1,7 +1,7 @@
 //! Where torrents put their files: a torrent with several files gets its own folder (named
 //! after the torrent) inside the chosen download folder; a single file goes straight in.
 //!
-//! Each test builds a small `.torrent` in memory and places its complete data where Prism
+//! Each test builds a small `.torrent` in memory and places its complete data where Tributary
 //! should look for it. A session that never touches the network then reports the torrent
 //! as finished only if it found the data there.
 
@@ -117,7 +117,7 @@ async fn several_files_go_into_their_own_folder() {
     let source = TorrentSource::File(bytes);
     assert!(
         finished(&engine, &source, &out).await,
-        "Prism didn't find the data in the torrent's own folder"
+        "Tributary didn't find the data in the torrent's own folder"
     );
     let meta = engine.inspect(&source).await.unwrap();
     assert_eq!(content_path(&out, &meta), folder);
@@ -257,7 +257,7 @@ async fn a_finished_torrent_lets_go_of_its_files() {
     );
     engine.shutdown().await;
 
-    // A finished torrent saved by an older Prism (only paused): loaded again while kept...
+    // A finished torrent saved by an older Tributary (only paused): loaded again while kept...
     let engine = TorrentEngine::start_offline_saved(&state, dir.path().join("d"), &keep_all)
         .await
         .unwrap();
@@ -289,7 +289,7 @@ async fn a_finished_torrent_lets_go_of_its_files() {
     engine.shutdown().await;
 }
 
-/// A torrent still running when Prism stopped without pausing it (killed, or closed by an
+/// A torrent still running when Tributary stopped without pausing it (killed, or closed by an
 /// installer) comes back paused, and resuming it works: it used to come back running, unseen,
 /// and resuming failed with "torrent is already live".
 #[tokio::test]
@@ -486,6 +486,7 @@ async fn a_source_says_which_torrent_it_is() {
         TorrentSource::File(b"not a torrent".to_vec()).info_hash(),
         None
     );
+}
 
 fn with_web_seeds(mut torrent: Vec<u8>, urls: &[String]) -> Vec<u8> {
     assert_eq!(torrent.pop(), Some(b'e'));

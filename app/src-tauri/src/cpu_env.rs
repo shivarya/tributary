@@ -1,12 +1,12 @@
-//! Windows: `OPENSSL_ia32cap` must not stop Prism from starting (#495).
+//! Windows: `OPENSSL_ia32cap` must not stop Tributary from starting (#495).
 //!
 //! The variable tells OpenSSL which CPU instructions to use; people set it to get old programs
-//! running. AWS-LC, the crypto library in Prism, reads it too, but ends the process ("Fatal
+//! running. AWS-LC, the crypto library in Tributary, reads it too, but ends the process ("Fatal
 //! Error: HW capability found…, but HW capability requested…") when it names one the CPU doesn't
 //! have. That happens before `main`, so the variable is put aside earlier still: the C runtime
 //! runs the initializers in `.CRT$XC*` in the order of their names, and AWS-LC's is `.CRT$XCU`.
 //! AWS-LC then uses what the CPU really has. [`restore`] gives the variable back in `main`, for
-//! the programs Prism starts (yt-dlp has an OpenSSL of its own).
+//! the programs Tributary starts (yt-dlp has an OpenSSL of its own).
 
 use std::cell::UnsafeCell;
 use std::ffi::{OsString, c_char, c_int};

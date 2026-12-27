@@ -18,6 +18,7 @@ const MAX_COMPONENT_CHARS: usize = 180;
 pub fn sanitize_component(s: &str) -> String {
     let mut out: String = s
         .chars()
+        .filter(|c| !prism_engine::filename::is_deceptive(*c))
         .map(|c| match c {
             '"' => '＂',
             ':' => '：',
@@ -60,7 +61,7 @@ pub fn sanitize_component(s: &str) -> String {
 }
 
 /// The value of a template field (yt-dlp's `-J` names) for this video; `None` when the video
-/// has none (or an empty one), or when the field isn't one Prism knows.
+/// has none (or an empty one), or when the field isn't one Tributary knows.
 pub fn field_value(info: &VideoInfo, name: &str, ext: &str) -> Option<String> {
     let value = match name {
         "title" | "fulltitle" => Some(info.title.clone()),
@@ -140,7 +141,7 @@ pub fn render_template(template: &str, info: &VideoInfo, ext: &str) -> PathBuf {
     path
 }
 
-/// The name Prism gives a video (without its extension) from the name template in Settings ›
+/// The name Tributary gives a video (without its extension) from the name template in Settings ›
 /// Video (#145). Unlike yt-dlp, which writes `NA`, a field the video doesn't have is left out
 /// together with what only separated it: `%(artist)s - %(title)s` without an artist is the
 /// title, `%(title)s [%(id)s]` without an id drops the brackets, `%(artist)s - %(album)s -
@@ -421,7 +422,7 @@ struct Conversion {
     kind: char,
 }
 
-/// Conversion types yt-dlp accepts (the ones Prism doesn't format show the value as it is).
+/// Conversion types yt-dlp accepts (the ones Tributary doesn't format show the value as it is).
 const CONVERSION_TYPES: &str = "diouxXeEfFgGcrsaBjhlqDSU";
 
 impl Conversion {
@@ -493,6 +494,11 @@ impl Conversion {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disguised_titles_show_what_they_are() {
+        assert_eq!(sanitize_component("clip\u{202e}4pm.exe"), "clip4pm.exe");
+    }
 
     /// A song's page: an artist and an uploader.
     fn song() -> VideoInfo {

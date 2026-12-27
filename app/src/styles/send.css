@@ -1,4 +1,4 @@
-/* Prism Send: this device and the devices nearby on the left, what to send and what happened on the right. */
+/* Tributary Send: this device and the devices nearby on the left, what to send and what happened on the right. */
 
 .sendwin__title { display: inline-flex; align-items: center; gap: 8px; }
 .sendwin__beta { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; padding-block: 1px; }

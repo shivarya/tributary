@@ -25,7 +25,7 @@ fn builder() -> reqwest::ClientBuilder {
         .connect_timeout(Duration::from_secs(4))
         .pool_idle_timeout(Duration::from_secs(20))
         .tcp_nodelay(true)
-        .user_agent(concat!("Prism/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Tributary/", env!("CARGO_PKG_VERSION")))
 }
 
 /// A client that talks to one device only, the one with this fingerprint: anybody else's

@@ -163,12 +163,10 @@ impl Sources {
         self.lock().mirrors.iter().map(|m| m.url.clone()).collect()
     }
 
-    /// Whether `url` is on the site of the download's own link or of one of its mirrors (not
-    /// on a server one of them redirected to).
+    /// Whether `url` is on the site of the download's own link, not on a server it redirected to
+    /// and not on a mirror's: the cookies and passwords of the one are nothing for the other.
     pub(crate) fn is_own_site(&self, url: &Url) -> bool {
-        let g = self.lock();
-        let origin = url.origin();
-        g.original.origin() == origin || g.mirrors.iter().any(|m| m.url.origin() == origin)
+        self.lock().original.origin() == url.origin()
     }
 
     /// Replaces the primary URL (change_url).
@@ -212,7 +210,7 @@ pub(crate) struct HttpCtx {
     /// Set for a new download that may start over in one piece: then a server that keeps
     /// ignoring ranges ends it with `RangeNotSupported` instead of being retried forever.
     pub may_restart_in_one_piece: AtomicBool,
-    /// Requests go out under Prism's own name instead of a browser's: the server hung up on that
+    /// Requests go out under Tributary's own name instead of a browser's: the server hung up on that
     /// one (see `HttpFetcher::send_raw`).
     pub own_name: AtomicBool,
 }
@@ -573,6 +571,11 @@ mod tests {
         let p = Url::parse("http://p/a").unwrap();
         let m = Url::parse("http://m/a").unwrap();
         let s = Sources::new(p.clone(), None, std::slice::from_ref(&m));
+        // A mirror on another site gets none of the download's cookies or passwords.
+        let elsewhere = Url::parse("https://mirror.example/f.zip").unwrap();
+        let own = Url::parse("https://files.example/f.zip").unwrap();
+        let two = Sources::new(own.clone(), None, std::slice::from_ref(&elsewhere));
+        assert!(two.is_own_site(&own) && !two.is_own_site(&elsewhere));
         // Unvalidated mirrors are not used.
         assert_eq!(s.pick(1).0, SourceRef::Primary);
         s.validate_mirror(0, None);

@@ -196,7 +196,7 @@ export class VideoButton {
   private observer: MutationObserver | null = null;
   private cache = new Map<string, { at: number; res: Promise<VideoOptionsResult | undefined> }>();
   private scanQueued = false;
-  /** The video under the last right-click (for the context menu's "Download with Prism"). */
+  /** The video under the last right-click (for the context menu's "Download with Tributary"). */
   private contextVideo: { v: HTMLVideoElement; at: number } | null = null;
   /** "Let me move the video button" (#366, off by default). */
   private movable = false;
@@ -213,7 +213,7 @@ export class VideoButton {
     this.videoSites = sites;
   }
 
-  /** The "Download" pill, or a small round Prism button that covers less of the video (#215). */
+  /** The "Download" pill, or a small round Tributary button that covers less of the video (#215). */
   setStyle(style: VideoButtonStyle): void {
     this.compact = style === 'compact';
     this.wrap?.classList.toggle('compact', this.compact);
@@ -353,7 +353,7 @@ export class VideoButton {
   private ensureHost(): void {
     if (this.host) return;
     const host = document.createElement('div');
-    host.setAttribute('data-prism-video-button', '');
+    host.setAttribute('data-tributary-video-button', '');
     const st = host.style;
     st.setProperty('all', 'initial', 'important');
     st.setProperty('position', 'fixed', 'important');
@@ -440,7 +440,7 @@ export class VideoButton {
   /**
    * The button is in the page only while it shows (#369): Chromium can keep a video in the GPU's
    * overlay (RTX Video Super Resolution and HDR need it) when what is drawn over it is plain, and
-   * a page with nothing of Prism's in it leaves no doubt.
+   * a page with nothing of Tributary's in it leaves no doubt.
    */
   private attach(): void {
     clearTimeout(this.detachTimer);
@@ -685,7 +685,7 @@ export class VideoButton {
     this.contextVideo = v ? { v, at: Date.now() } : null;
   };
 
-  /** Opens the Prism menu over the right-clicked video; false when there is none (any more). */
+  /** Opens the Tributary menu over the right-clicked video; false when there is none (any more). */
   openForContextMenu(): boolean {
     const c = this.contextVideo;
     this.contextVideo = null;
@@ -800,7 +800,7 @@ export class VideoButton {
   }
 
   private renderMenu(title: string, key: string, res: VideoOptionsResult | undefined): void {
-    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'Prism' : t('detected')}</span></div>`;
+    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'Tributary' : t('detected')}</span></div>`;
     if (!res) {
       this.menu.innerHTML = `${head}<div class="note">${t('overlayRestarting')}</div>`;
       return;

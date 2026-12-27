@@ -63,7 +63,7 @@ if (!window.__prismContentLoaded) {
       else void api.storage.local.get(POSITIONS_KEY).then((r) => applyMovable(true, r[POSITIONS_KEY]));
     }
   });
-  // Context menu "Download with Prism" on a video that has no downloadable URL (blob:).
+  // Context menu "Download with Tributary" on a video that has no downloadable URL (blob:).
   api.runtime.onMessage.addListener((msg: { kind?: string } | undefined, _sender, sendResponse) => {
     if (msg?.kind !== 'showVideoMenu') return false;
     sendResponse({ ok: button.openForContextMenu() });

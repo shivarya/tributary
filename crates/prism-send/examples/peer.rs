@@ -1,4 +1,4 @@
-//! A second Prism Send device for tests: listens on 127.0.0.1 only, accepts whatever comes, and
+//! A second Tributary Send device for tests: listens on 127.0.0.1 only, accepts whatever comes, and
 //! prints every event as one JSON line. Lines typed on stdin send to a device by address:
 //!
 //! ```text

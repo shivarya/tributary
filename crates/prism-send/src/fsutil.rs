@@ -8,11 +8,29 @@ const RESERVED: &[&str] = &[
     "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
 ];
 
+/// Characters nobody sees that change how a name reads: with a right-to-left override
+/// (U+202E), `invoice[U+202E]fdp.exe` is shown as `invoiceexe.pdf`. The joiners (U+200C, U+200D) stay:
+/// Persian, Indic scripts and emoji need them.
+pub fn is_deceptive(c: char) -> bool {
+    matches!(
+        c,
+        '\u{61c}'
+            | '\u{200b}'
+            | '\u{200e}'
+            | '\u{200f}'
+            | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{206f}'
+            | '\u{feff}'
+    )
+}
+
 /// One path component made safe on every system: no separators or control characters, nothing
 /// Windows forbids, no trailing dots or spaces, not empty, at most 200 bytes.
 pub fn safe_component(name: &str) -> Option<String> {
     let cleaned: String = name
         .chars()
+        .filter(|c| !is_deceptive(*c))
         .map(|c| match c {
             '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
             c if c.is_control() => '_',
@@ -84,7 +102,7 @@ pub fn safe_relative(name: &str) -> Option<PathBuf> {
     Some(out)
 }
 
-/// `dir/name`, or `dir/name (1).ext`, `(2)`… if taken (also by an unfinished `.prismpart`).
+/// `dir/name`, or `dir/name (1).ext`, `(2)`… if taken (also by an unfinished `.tribpart`).
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let candidate = dir.join(name);
     if !taken(&candidate) {
@@ -114,7 +132,7 @@ fn taken(p: &Path) -> bool {
 /// The file a transfer writes into before it's complete.
 pub fn part_path(final_path: &Path) -> PathBuf {
     let mut s = final_path.as_os_str().to_owned();
-    s.push(".prismpart");
+    s.push(".tribpart");
     PathBuf::from(s)
 }
 
@@ -132,6 +150,16 @@ pub fn free_space(dir: &Path) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disguised_names_show_what_they_are() {
+        assert_eq!(
+            safe_component("invoice\u{202e}fdp.exe").unwrap(),
+            "invoicefdp.exe"
+        );
+        assert_eq!(safe_component("nul\u{200b}.txt").unwrap(), "_nul.txt");
+        assert_eq!(safe_component("\u{202e}."), None);
+    }
 
     #[test]
     fn keeps_names_inside_the_folder() {

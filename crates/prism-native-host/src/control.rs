@@ -1,5 +1,5 @@
 //! Agents and scripts (#232): requests to the running app's `/v1/control`, shared by the
-//! command line ([`crate::cli`]) and the MCP server ([`crate::mcp`]). Prism is started (in the
+//! command line ([`crate::cli`]) and the MCP server ([`crate::mcp`]). Tributary is started (in the
 //! background) when it isn't running, like the browser extension does.
 
 use crate::ipc::AppClient;
@@ -25,7 +25,7 @@ fn timeout_for(ty: &str) -> Duration {
     }
 }
 
-/// Sends one request. `Ok` is Prism's answer without its `ok`; `Err` says what went wrong.
+/// Sends one request. `Ok` is Tributary's answer without its `ok`; `Err` says what went wrong.
 pub fn call(client: &AppClient, request: Value) -> Result<Value, String> {
     let ty = request.get("type").and_then(Value::as_str).unwrap_or("");
     let body = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
@@ -44,7 +44,7 @@ pub fn call(client: &AppClient, request: Value) -> Result<Value, String> {
         .pointer("/error/message")
         .and_then(Value::as_str)
         .or_else(|| reply.get("error").and_then(Value::as_str))
-        .unwrap_or("Prism refused the request")
+        .unwrap_or("Tributary refused the request")
         .to_string())
 }
 
@@ -52,14 +52,14 @@ fn describe(code: &str, message: &str) -> String {
     match code {
         // An app from before 1.3.0 has no /v1/control.
         codes::APP_ERROR if message.contains("404") => {
-            "This version of Prism can't be controlled by agents and scripts yet: update Prism."
+            "This version of Tributary can't be controlled by agents and scripts yet: update Tributary."
                 .into()
         }
-        codes::APP_UNREACHABLE => format!("Prism didn't start: {message}"),
+        codes::APP_UNREACHABLE => format!("Tributary didn't start: {message}"),
         codes::UNAUTHORIZED => {
-            "Prism didn't accept the request (restart Prism and try again).".into()
+            "Tributary didn't accept the request (restart Tributary and try again).".into()
         }
-        codes::TIMEOUT => "Prism didn't answer in time.".into(),
+        codes::TIMEOUT => "Tributary didn't answer in time.".into(),
         _ => message.to_string(),
     }
 }

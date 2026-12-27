@@ -1,4 +1,4 @@
-"""Check an official Prism release file without running it. Python 3.9+."""
+"""Check an official Tributary release file without running it. Python 3.9+."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-REPO = "FortoGraphy/prism-download-manager"
+REPO = "shivarya/tributary"
 
 
 def digest(path):

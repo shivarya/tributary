@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn a_download_deletes_only_its_own_part_file() {
         let dir = tempfile::tempdir().unwrap();
-        let part = dir.path().join("Big.iso.prismpart");
+        let part = dir.path().join("Big.iso.tribpart");
         let (old, new) = (Uuid::new_v4(), Uuid::new_v4());
         let write = || std::fs::write(&part, b"x").unwrap();
 
@@ -108,7 +108,7 @@ mod tests {
         assert!(part.exists());
         if cfg!(windows) {
             claim(&part, new);
-            remove(&dir.path().join("big.ISO.prismpart"), new);
+            remove(&dir.path().join("big.ISO.tribpart"), new);
             assert!(!part.exists(), "names are compared without case");
         }
     }

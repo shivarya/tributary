@@ -43,7 +43,7 @@ describe('extension cookie consent', () => {
   });
 });
 
-// Reported privately by @pepopepopepo: a page on another site could start a download that Prism
+// Reported privately by @pepopepopepo: a page on another site could start a download that Tributary
 // then fetched with the target's SameSite=Strict cookies, which the browser had withheld.
 describe('cookies for a captured download', () => {
   it('adds no SameSite=Strict cookie the browser withheld from a cross-site request', async () => {

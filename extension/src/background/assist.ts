@@ -25,7 +25,7 @@ async function transfer(reader: ReadableStreamDefaultReader<Uint8Array>, session
   try {
     const deadline = Date.now() + 150000;
     while (!(await request('ready')).ready) {
-      if (Date.now() > deadline) throw new Error('Prism did not start in time');
+      if (Date.now() > deadline) throw new Error('Tributary did not start in time');
       await new Promise(resolve => setTimeout(resolve, 500));
     }
     let offset = 0;
@@ -72,7 +72,7 @@ export async function assist(m: MediaItem, title: string, pageUrl: string): Prom
     const size = !response.headers.has('content-encoding') && Number.isSafeInteger(length) && length > 0 ? length : undefined;
     if (size && m.size && size !== m.size) throw new Error('Media changed. Reload the player.');
     const reply = await native.request({ type: 'browserMedia', action: 'begin', title, pageUrl: new URL(pageUrl).origin, mime, size }, { timeoutMs: 15000 });
-    if (!reply.session) throw new Error('Install Prism with Browser assist');
+    if (!reply.session) throw new Error('Install Tributary with Browser assist');
     void transfer(response.body.getReader(), reply.session, size);
   } catch (e) {
     abort.abort();

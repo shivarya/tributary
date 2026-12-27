@@ -1,4 +1,4 @@
-// Announcements from Prism's authors: a small JSON feed (see announcements.rs), shown one at a
+// Announcements from Tributary's authors: a small JSON feed (see announcements.rs), shown one at a
 // time in a window like What's new. This decides which one to show and reads its texts in the
 // user's language.
 
@@ -12,7 +12,7 @@ export type Text = string | Record<string, string>;
 export interface AnnouncementButton {
   label: Text;
   url: string;
-  /** One of Prism's icons, or an emoji. */
+  /** One of Tributary's icons, or an emoji. */
   icon?: string;
   /** "primary" stands out (the accent, or `color`); the rest are quieter. */
   style?: "primary" | "secondary";
@@ -30,7 +30,7 @@ export interface Announcement {
   id: string;
   title: Text;
   subtitle?: Text;
-  /** One of Prism's icons, or an emoji, in the round badge at the top. */
+  /** One of Tributary's icons, or an emoji, in the round badge at the top. */
   icon?: string;
   /** A picture at the top instead of the badge (https only). */
   image?: string;
@@ -43,11 +43,11 @@ export interface Announcement {
   /** Shown from and until these days (YYYY-MM-DD, inclusive). */
   from?: string;
   until?: string;
-  /** Only in these versions of Prism (inclusive). */
+  /** Only in these versions of Tributary (inclusive). */
   minVersion?: string;
   maxVersion?: string;
   platforms?: ("windows" | "macos" | "linux")[];
-  /** Only to people using Prism in these languages. */
+  /** Only to people using Tributary in these languages. */
   languages?: string[];
 }
 
@@ -84,7 +84,7 @@ export function safeColor(color: unknown): string | null {
   return typeof color === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color.trim()) ? color.trim() : null;
 }
 
-/** A Prism icon's name, or null for anything else (then it's shown as text: an emoji). */
+/** A Tributary icon's name, or null for anything else (then it's shown as text: an emoji). */
 export function iconName(icon: string | undefined): IconName | null {
   return icon && (ICON_NAMES as readonly string[]).includes(icon) ? (icon as IconName) : null;
 }
@@ -124,7 +124,7 @@ export function markSeen(seen: readonly string[], id: string): string[] {
 /** A sample, for trying the window in the browser preview (`?announce=demo`). */
 export const SAMPLE: Announcement = {
   id: "sample",
-  title: { en: "Prism has a Discord server", cs: "Prism má Discord server" },
+  title: { en: "Tributary has a Discord server", cs: "Tributary má Discord server" },
   subtitle: { en: "Come say hi 👋", cs: "Přijď pozdravit 👋" },
   icon: "💬",
   color: "#5865F2",

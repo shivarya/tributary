@@ -144,7 +144,7 @@ fn hash_of(core: &Core, id: &str) -> Option<String> {
     jobs::torrent_hash(&core.item(id)?)
 }
 
-/// #434: torrents started at the same moment were all tied to one of them. Rows a Prism up to
+/// #434: torrents started at the same moment were all tied to one of them. Rows a Tributary up to
 /// 1.4.1 mixed up find their own torrent again.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn torrents_added_at_once_keep_their_own_identity() {
@@ -255,9 +255,11 @@ async fn a_torrent_in_the_trash_leaves_the_session() {
 
     s.core.restore_items(ids);
     s.core.start_items(ids);
-    s.until("not running again", |c| received(c, &id) == a.len() as u64)
-        .await;
-    assert!(s.managed(&hash));
+    // The list shows what it had before the session has the torrent back.
+    s.until("not running again", |c| {
+        received(c, &id) == a.len() as u64 && s.managed(&hash)
+    })
+    .await;
     s.core.shutdown().await;
 }
 

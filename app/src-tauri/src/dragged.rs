@@ -1,8 +1,8 @@
-//! Finished files dragged out of Prism and moved by the drop (#355). Explorer copies a file
+//! Finished files dragged out of Tributary and moved by the drop (#355). Explorer copies a file
 //! dragged to another drive and moves one dragged within the same drive (Shift and Ctrl choose),
-//! so a download can leave its folder. Prism follows it into the folder it was dropped in when
+//! so a download can leave its folder. Tributary follows it into the folder it was dropped in when
 //! that's an open Explorer window or the desktop; anywhere else (a folder inside one, the
-//! navigation pane), the download shows "File missing" like any file moved outside Prism.
+//! navigation pane), the download shows "File missing" like any file moved outside Tributary.
 //! Windows only: on macOS the drag still copies.
 
 use prism_core::manager::{Core, ItemPatch};
@@ -53,7 +53,7 @@ pub fn follow(app: AppHandle, core: Core, files: Vec<Dragged>) {
                             Err(e) => tracing::warn!("dragged file moved, not followed: {e:#}"),
                         }
                     }
-                    None => tracing::info!("dragged file moved somewhere Prism can't see"),
+                    None => tracing::info!("dragged file moved somewhere Tributary can't see"),
                 }
             }
             let _ = app.emit("files-moved", ());
@@ -95,7 +95,7 @@ fn new_folder(old: &Path, size: u64, candidates: &[PathBuf]) -> Option<PathBuf> 
         .cloned()
 }
 
-/// Where a drop can have put a file Prism can find: the folders open in Explorer windows (every
+/// Where a drop can have put a file Tributary can find: the folders open in Explorer windows (every
 /// tab) and the desktop.
 fn drop_folders() -> Vec<PathBuf> {
     let mut folders = explorer::open_folders();

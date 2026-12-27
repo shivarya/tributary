@@ -1,4 +1,4 @@
-//! Two (or three) Prism Sends on this computer, over 127.0.0.1, sending each other everything.
+//! Two (or three) Tributary Sends on this computer, over 127.0.0.1, sending each other everything.
 
 use crate::model::*;
 use crate::proto::*;
@@ -21,7 +21,7 @@ fn cfg(dir: &Path, alias: &str) -> SendConfig {
         alias: alias.into(),
         port: 0,
         data_dir: dir.join("data"),
-        folder: dir.join("Prism Send"),
+        folder: dir.join("Tributary Send"),
         pin: None,
         favourites: Vec::new(),
         fast: true,
@@ -469,7 +469,7 @@ async fn other_apps_and_hostile_names() {
         .await
         .unwrap();
     assert_eq!(info["alias"], "Blue Beam");
-    assert_eq!(info["deviceModel"], "Prism");
+    assert_eq!(info["deviceModel"], "Tributary");
     assert_eq!(info["fingerprint"], b.fingerprint());
 
     let body = serde_json::json!({
@@ -678,7 +678,7 @@ async fn claim(victim: &Node, fingerprint: &str, port: u16) {
     let r = plain
         .post(format!("https://127.0.0.1:{}{API}/register", victim.port()))
         .json(&serde_json::json!({
-            "alias": "Trusted", "version": "2.1", "deviceModel": "Prism", "deviceType": "desktop",
+            "alias": "Trusted", "version": "2.1", "deviceModel": "Tributary", "deviceType": "desktop",
             "fingerprint": fingerprint, "port": port, "protocol": "https", "download": false
         }))
         .send()

@@ -1,4 +1,4 @@
-"""Synthesize Prism's notification sounds (original, license-free) as 16-bit WAV."""
+"""Synthesize Tributary's notification sounds (original, license-free) as 16-bit WAV."""
 import math
 import struct
 import sys

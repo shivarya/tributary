@@ -103,7 +103,7 @@ pub(crate) fn interrupted(item: &mut DownloadItem) -> bool {
             let note = ArchiveNote {
                 state: ArchiveState::Failed,
                 reason: Some("interrupted".into()),
-                detail: Some("Prism was closed while extracting".into()),
+                detail: Some("Tributary was closed while extracting".into()),
                 ..Default::default()
             };
             set_note(item, Some(&note));

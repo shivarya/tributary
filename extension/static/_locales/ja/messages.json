@@ -1,12 +1,12 @@
 {
   "extensionName": {
-    "message": "Prism ダウンロードマネージャー"
+    "message": "Tributary ダウンロードマネージャー"
   },
   "extensionDescription": {
-    "message": "ブラウザーのダウンロード、動画、リンクを Prism に送ります。"
+    "message": "ブラウザーのダウンロード、動画、リンクを Tributary に送ります。"
   },
   "extensionOptions": {
-    "message": "Prism — 拡張機能の設定"
+    "message": "Tributary — 拡張機能の設定"
   },
   "downloadManager": {
     "message": "ダウンロードマネージャー"
@@ -24,13 +24,13 @@
     "message": "ブラウザー連携が設定されていません"
   },
   "prismUnreachable": {
-    "message": "Prism に接続できません"
+    "message": "Tributary に接続できません"
   },
   "repairHint": {
-    "message": "Prism の「設定 → ブラウザー連携」で「修復」をクリックしてください。"
+    "message": "Tributary の「設定 → ブラウザー連携」で「修復」をクリックしてください。"
   },
   "startOrRepairHint": {
-    "message": "Prism を起動するか、「設定 → ブラウザー連携」で「修復」をクリックしてください。接続するまではブラウザーでダウンロードします。"
+    "message": "Tributary を起動するか、「設定 → ブラウザー連携」で「修復」をクリックしてください。接続するまではブラウザーでダウンロードします。"
   },
   "details": {
     "message": "詳細：$value1$",
@@ -41,7 +41,7 @@
     }
   },
   "startPrism": {
-    "message": "Prism を起動"
+    "message": "Tributary を起動"
   },
   "retry": {
     "message": "再試行"
@@ -56,7 +56,7 @@
     "message": "一時停止中。ブラウザーでダウンロードします"
   },
   "matchingOpenInPrism": {
-    "message": "条件に合うファイルは Prism でダウンロードします"
+    "message": "条件に合うファイルは Tributary でダウンロードします"
   },
   "pauseCapture": {
     "message": "取り込みを一時停止"
@@ -83,19 +83,19 @@
     "message": "すべての動画"
   },
   "openPrism": {
-    "message": "Prism を開く"
+    "message": "Tributary を開く"
   },
   "options": {
     "message": "設定"
   },
   "sentToPrism": {
-    "message": "Prism に送りました"
+    "message": "Tributary に送りました"
   },
   "sentOne": {
-    "message": "1 件を Prism に送りました"
+    "message": "1 件を Tributary に送りました"
   },
   "sentMany": {
-    "message": "$value1$ 件を Prism に送りました",
+    "message": "$value1$ 件を Tributary に送りました",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -109,25 +109,25 @@
     "message": "問題が発生しました"
   },
   "extensionRestarting": {
-    "message": "Prism 拡張機能が再起動しています。しばらくしてからやり直してください"
+    "message": "Tributary 拡張機能が再起動しています。しばらくしてからやり直してください"
   },
   "browserIntegration": {
-    "message": "Prism のブラウザー連携"
+    "message": "Tributary のブラウザー連携"
   },
   "settingsFollowApp": {
-    "message": "Prism 本体の設定に従います。"
+    "message": "Tributary 本体の設定に従います。"
   },
   "syncFromPrism": {
-    "message": "Prism から同期"
+    "message": "Tributary から同期"
   },
   "captureCookies": {
-    "message": "サイトの Cookie を Prism と共有"
+    "message": "サイトの Cookie を Tributary と共有"
   },
   "captureCookiesHint": {
     "message": "自動ダウンロード、リダイレクト、手動操作、動画メニューでセッション Cookie の送信を許可します。ログインが必要な場合に使います。"
   },
   "captureHint": {
-    "message": "条件に合うブラウザーのダウンロードを Prism に送ります。"
+    "message": "条件に合うブラウザーのダウンロードを Tributary に送ります。"
   },
   "showVideoButton": {
     "message": "動画に「ダウンロード」ボタンを表示"
@@ -139,7 +139,7 @@
     "message": "小さいボタン"
   },
   "smallButtonHint": {
-    "message": "小さな丸い Prism アイコンを表示し、動画を隠す範囲を抑えます。"
+    "message": "小さな丸い Tributary アイコンを表示し、動画を隠す範囲を抑えます。"
   },
   "movableButton": {
     "message": "動画ボタンを移動できるようにする"
@@ -169,7 +169,7 @@
     "message": "キーを押したときだけ取り込む"
   },
   "holdToCaptureHint": {
-    "message": "ブラウザーは通常どおりダウンロードします。リンクをクリックするときにキーを押すと、Prism に送ります。上で「なし」以外のキーを選んでください。"
+    "message": "ブラウザーは通常どおりダウンロードします。リンクをクリックするときにキーを押すと、Tributary に送ります。上で「なし」以外のキーを選んでください。"
   },
   "none": {
     "message": "なし"
@@ -226,10 +226,10 @@
     }
   },
   "videoSites": {
-    "message": "Prism が動画形式を調べるサイト（画質の選択）"
+    "message": "Tributary が動画形式を調べるサイト（画質の選択）"
   },
   "videoSitesHint": {
-    "message": "これらのサイトでは、動画ボタンが Prism 本体に利用できる形式を問い合わせます。"
+    "message": "これらのサイトでは、動画ボタンが Tributary 本体に利用できる形式を問い合わせます。"
   },
   "resetDefaults": {
     "message": "既定値に戻す"
@@ -238,7 +238,7 @@
     "message": "保存"
   },
   "localOverridesApp": {
-    "message": "Prism 本体$value1$の設定に従います。ここで保存すると、このブラウザーの設定が優先されます。",
+    "message": "Tributary 本体$value1$の設定に従います。ここで保存すると、このブラウザーの設定が優先されます。",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -246,7 +246,7 @@
     }
   },
   "usingLocalSettings": {
-    "message": "このブラウザーの設定を使用しています。「Prism から同期」で本体の設定に戻せます。"
+    "message": "このブラウザーの設定を使用しています。「Tributary から同期」で本体の設定に戻せます。"
   },
   "saved": {
     "message": "保存しました。"
@@ -258,13 +258,13 @@
     "message": "既定値に戻しました。適用するには「保存」をクリックしてください。"
   },
   "askingPrism": {
-    "message": "Prism に問い合わせ中…"
+    "message": "Tributary に問い合わせ中…"
   },
   "settingsSynced": {
-    "message": "Prism から設定を同期しました。"
+    "message": "Tributary から設定を同期しました。"
   },
   "syncFailed": {
-    "message": "Prism に接続できませんでした（$value1$）。アプリが起動しているか確認してください。",
+    "message": "Tributary に接続できませんでした（$value1$）。アプリが起動しているか確認してください。",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -275,28 +275,28 @@
     "message": "応答なし"
   },
   "downloadWithPrism": {
-    "message": "Prism でダウンロード"
+    "message": "Tributary でダウンロード"
   },
   "downloadSelectionWithPrism": {
-    "message": "選択範囲のリンクを Prism でダウンロード"
+    "message": "選択範囲のリンクを Tributary でダウンロード"
   },
   "downloadAllLinksWithPrism": {
-    "message": "すべてのリンクを Prism でダウンロード"
+    "message": "すべてのリンクを Tributary でダウンロード"
   },
   "downloadAllImagesWithPrism": {
-    "message": "すべての画像を Prism でダウンロード"
+    "message": "すべての画像を Tributary でダウンロード"
   },
   "downloadAllVideosWithPrism": {
-    "message": "すべての動画を Prism でダウンロード"
+    "message": "すべての動画を Tributary でダウンロード"
   },
   "downloadThisVideo": {
-    "message": "この動画を Prism でダウンロード"
+    "message": "この動画を Tributary でダウンロード"
   },
   "hidePrismForVideo": {
-    "message": "この動画の Prism ボタンを隠す"
+    "message": "この動画の Tributary ボタンを隠す"
   },
   "hidePrismUntilReload": {
-    "message": "ページを再読み込みするまで、この動画の Prism ボタンを隠す"
+    "message": "ページを再読み込みするまで、この動画の Tributary ボタンを隠す"
   },
   "findingQualities": {
     "message": "利用できる画質を確認中…"
@@ -311,7 +311,7 @@
     "message": "検出済み"
   },
   "overlayRestarting": {
-    "message": "Prism 拡張機能が再起動しています。しばらくしてからやり直してください。"
+    "message": "Tributary 拡張機能が再起動しています。しばらくしてからやり直してください。"
   },
   "thisVideo": {
     "message": "この動画"
@@ -341,13 +341,13 @@
     "message": "送信中…"
   },
   "prismUnavailable": {
-    "message": "Prism に接続できません"
+    "message": "Tributary に接続できません"
   },
   "failed": {
     "message": "失敗"
   },
   "couldNotReachPrism": {
-    "message": "Prism に接続できませんでした"
+    "message": "Tributary に接続できませんでした"
   },
   "badgeUnreachable": {
     "message": "接続できません"
@@ -364,22 +364,22 @@
     }
   },
   "videoIntegrationMissing": {
-    "message": "ブラウザー連携が設定されていません。Prism の「設定 → ブラウザー連携」を開いてください。"
+    "message": "ブラウザー連携が設定されていません。Tributary の「設定 → ブラウザー連携」を開いてください。"
   },
   "videoPrismNotRunning": {
-    "message": "Prism が起動していないため、このページで見つかったストリームを表示します。"
+    "message": "Tributary が起動していないため、このページで見つかったストリームを表示します。"
   },
   "videoProbeTimeout": {
-    "message": "Prism の読み込みがタイムアウトしたため、このページで見つかったストリームを表示します。"
+    "message": "Tributary の読み込みがタイムアウトしたため、このページで見つかったストリームを表示します。"
   },
   "videoCookiesFailed": {
-    "message": "Prism がブラウザーの Cookie を読み込めませんでした（設定 → 動画とストリーム → ブラウザーの Cookie を使う）。このページで見つかったストリームを表示します。"
+    "message": "Tributary がブラウザーの Cookie を読み込めませんでした（設定 → 動画とストリーム → ブラウザーの Cookie を使う）。このページで見つかったストリームを表示します。"
   },
   "videoLoginRequired": {
     "message": "この動画にはログインが必要です。このブラウザーでサイトにログインしてからやり直してください。"
   },
   "videoFormatsFailed": {
-    "message": "Prism が動画形式を取得できなかったため、このページで見つかったストリームを表示します。動画だけ、または音声だけの形式が含まれることがあります。"
+    "message": "Tributary が動画形式を取得できなかったため、このページで見つかったストリームを表示します。動画だけ、または音声だけの形式が含まれることがあります。"
   },
   "videoSiteExcluded": {
     "message": "このサイトは「取り込み対象外のサイト」に含まれています。"
@@ -388,7 +388,7 @@
     "message": "このページにダウンロード可能な形式が見つかりませんでした。"
   },
   "videoDeclined": {
-    "message": "Prism はこの動画を受け付けませんでした"
+    "message": "Tributary はこの動画を受け付けませんでした"
   },
   "mediaGone": {
     "message": "メディアが見つかりません。別のページに移動していないか確認してください。"

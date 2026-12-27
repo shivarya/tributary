@@ -11,14 +11,14 @@ members = [
   "app/src-tauri",
 ]
 # Patched third-party crates (see their Cargo.toml), built as dependencies only.
-exclude = ["vendor/drag", "vendor/unrar"]
+exclude = ["vendor/drag", "vendor/librqbit-tracker-comms", "vendor/unrar"]
 
 [workspace.package]
-version = "1.4.4"
+version = "1.5.0"
 edition = "2024"
 license = "MIT"
-authors = ["Prism contributors"]
-rust-version = "1.88"
+authors = ["Jan Sechovec and Prism contributors", "Tributary contributors"]
+rust-version = "1.89"
 
 [workspace.dependencies]
 tokio = { version = "1.53", features = ["full"] }
@@ -56,6 +56,11 @@ opt-level = 3
 opt-level = 2
 
 [patch.crates-io]
+# uTP on Windows: 0.7.0 stops for good after a harmless WSAECONNRESET. The fix (and ringbuf
+# 0.5.2) is merged in its repository but not published yet: drop this with the next release.
+librqbit-utp = { git = "https://github.com/ikatson/librqbit-utp", rev = "06e1c53c8df6edb2830d6aab64a6d4bed8479908" }
+# Torrents behind a proxy: no UDP trackers around it (see its Cargo.toml).
+librqbit-tracker-comms = { path = "vendor/librqbit-tracker-comms" }
 # Dragging files from network shares on Windows (#245): drag-rs pull request #101.
 drag = { path = "vendor/drag" }
 # Split RAR archives: no read past the end of the next part's name (see its Cargo.toml).

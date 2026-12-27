@@ -1,14 +1,14 @@
-# Contributing to Prism
+# Contributing to Tributary
 
-Thanks for helping make Prism better! Bug reports, ideas, translations, docs and code are all
+Thanks for helping make Tributary better! Bug reports, ideas, translations, docs and code are all
 welcome.
 
 ## Ways to help
 
 * ⭐ Star the repo and tell people about it — it genuinely helps.
-* 🐞 [Report bugs](https://github.com/FortoGraphy/prism-download-manager/issues/new/choose) —
+* 🐞 [Report bugs](https://github.com/shivarya/tributary/issues/new/choose) —
   Settings → Advanced → **Export diagnostics** gives us logs without anything private.
-* 💡 Suggest features in [Discussions](https://github.com/FortoGraphy/prism-download-manager/discussions).
+* 💡 Suggest features in [Discussions](https://github.com/shivarya/tributary/discussions).
 * 🧑‍💻 Send a pull request (see below).
 
 ## Development setup
@@ -34,7 +34,6 @@ npm run dev                       # UI only, in a normal browser, with a demo ba
 | `crates/prism-testserver` | Configurable local HTTP server for tests and benchmarks |
 | `app/` | React UI (`src/`) and the Tauri shell (`src-tauri/`) |
 | `extension/` | Browser extension (Chromium + Firefox builds) |
-| `site/` | The project website (GitHub Pages) |
 
 Architecture overview: [ARCHITECTURE.md](ARCHITECTURE.md) · Design system:
 [docs/design-system.md](docs/design-system.md).

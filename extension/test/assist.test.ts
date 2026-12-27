@@ -23,7 +23,7 @@ it.each([403, 206, 200])('rejects challenges, partial files and HTML (%i)', asyn
   expect(request).not.toHaveBeenCalled();
 });
 
-it('streams binary blocks in order without passing browser credentials or the signed URL to Prism', async () => {
+it('streams binary blocks in order without passing browser credentials or the signed URL to Tributary', async () => {
   const bytes = Uint8Array.from({ length: 510123 }, (_, i) => i % 251);
   vi.stubGlobal('fetch', vi.fn(async () => new Response(bytes, { headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(bytes.length) } })));
   request.mockResolvedValue({ session: 'test', ready: true });

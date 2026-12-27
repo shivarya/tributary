@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::sync::CancellationToken;
 
-/// Files at least this big go over several connections to another Prism.
+/// Files at least this big go over several connections to another Tributary.
 const PARTS_FROM: u64 = 32 << 20;
 const PARTS: u64 = 4;
 const MAX_FILES: usize = 50_000;

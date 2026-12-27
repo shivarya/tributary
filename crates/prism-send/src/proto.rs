@@ -1,6 +1,6 @@
 //! The wire format: the open LocalSend protocol, version 2 (https://github.com/localsend/protocol),
-//! so phones and computers running a compatible app see Prism and can exchange files with it.
-//! Prism adds one optional field (`prism`) that other apps ignore; two Prisms use it to split big
+//! so phones and computers running a compatible app see Tributary and can exchange files with it.
+//! Tributary adds one optional field (`prism`) that other apps ignore; two Tributary apps use it to split big
 //! files over several connections.
 
 use serde::{Deserialize, Serialize};
@@ -14,9 +14,9 @@ pub const MULTICAST_GROUP: Ipv4Addr = Ipv4Addr::new(224, 0, 0, 167);
 /// Protocol version announced (major.minor).
 pub const PROTOCOL_VERSION: &str = "2.1";
 /// Shown under the name on other devices.
-pub const DEVICE_MODEL: &str = "Prism";
-/// Version of Prism's own additions.
-pub const PRISM_EXTENSION: u32 = 1;
+pub const DEVICE_MODEL: &str = "Tributary";
+/// Version of Tributary's own additions.
+pub const TRIBUTARY_EXTENSION: u32 = 1;
 
 pub const API: &str = "/api/localsend/v2";
 
@@ -51,11 +51,11 @@ impl Scheme {
     }
 }
 
-/// What Prism adds to the protocol's device info.
+/// What Tributary adds to the protocol's device info.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct PrismCaps {
-    /// Version of Prism's additions.
+    /// Version of Tributary's additions.
     pub version: u32,
     /// Accepts `POST /api/prism/v1/upload-part` (one file over several connections).
     #[serde(default)]
@@ -80,7 +80,7 @@ pub struct DeviceInfo {
     pub port: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub protocol: Option<Scheme>,
-    /// Whether the reverse "download" API is on (Prism doesn't offer it).
+    /// Whether the reverse "download" API is on (Tributary doesn't offer it).
     #[serde(default)]
     pub download: bool,
     /// Multicast only: `true` asks everyone to answer.

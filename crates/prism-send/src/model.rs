@@ -25,7 +25,7 @@ pub struct Device {
     pub fingerprint: String,
     /// The fingerprint was proven by its certificate (not only claimed).
     pub verified: bool,
-    /// Another Prism: files can go over several connections.
+    /// Another Tributary: files can go over several connections.
     pub prism: bool,
     pub favourite: bool,
     /// Added by its address rather than found.
@@ -122,7 +122,7 @@ pub struct TransferInfo {
     pub error: Option<String>,
     pub started_at: i64,
     pub finished_at: Option<i64>,
-    /// Over several connections at once (Prism to Prism).
+    /// Over several connections at once (Tributary to Tributary).
     pub fast: bool,
     /// Received files: the folder they went to.
     pub folder: Option<PathBuf>,

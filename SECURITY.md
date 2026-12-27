@@ -8,12 +8,12 @@ before reporting.
 ## Reporting a vulnerability
 
 Please report it privately on GitHub:
-[**Report a vulnerability**](https://github.com/FortoGraphy/prism-download-manager/security/advisories/new).
+[**Report a vulnerability**](https://github.com/shivarya/tributary/security/advisories/new).
 Don't open a public issue, discussion or pull request for it.
 
 A useful report includes:
 
-* the Prism version, the operating system, and the browser if the extension is involved;
+* the Tributary version, the operating system, and the browser if the extension is involved;
 * the component: app, download engine, native messaging host, browser extension, updater, or
   the build and release workflows;
 * steps or a proof of concept to reproduce it;
@@ -35,20 +35,20 @@ in-app updater, and the build and release workflows.
 Out of scope:
 
 * bugs in yt-dlp, ffmpeg or deno themselves: please report them upstream, and tell us too if
-  the way Prism uses them makes them exploitable;
+  the way Tributary uses them makes them exploitable;
 * attacks that need an already compromised account or administrator access to the machine;
 * scanner output without a demonstrated impact.
 
 ## Verify a download
 
-From 1.2.8 on, every file of a release comes with a build provenance attestation: a record,
+Every file of a release comes with a build provenance attestation: a record,
 signed through Sigstore, of the repository, workflow and tag that built it. To check a file
 with the [GitHub CLI](https://cli.github.com/), replacing the file name and the version:
 
 ```sh
-gh attestation verify Prism_1.2.8_amd64.AppImage -R FortoGraphy/prism-download-manager \
-  --signer-workflow FortoGraphy/prism-download-manager/.github/workflows/release.yml \
-  --source-ref refs/tags/v1.2.8
+gh attestation verify Tributary_1.5.0_amd64.AppImage -R shivarya/tributary \
+  --signer-workflow shivarya/tributary/.github/workflows/release.yml \
+  --source-ref refs/tags/v1.5.0
 ```
 
 It fails if the file changed after the build, or if anything other than the release workflow
@@ -63,5 +63,5 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 ```
 
 On Windows or macOS, compare the line of your file with `Get-FileHash <file>` (PowerShell) or
-`shasum -a 256 <file>`. Updates installed from inside Prism don't need any of this: the updater
-checks them against Prism's update signing key before installing them.
+`shasum -a 256 <file>`. Updates installed from inside Tributary don't need any of this: the updater
+checks them against Tributary's update signing key before installing them.

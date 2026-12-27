@@ -1,4 +1,4 @@
-# Prism Design System
+# Tributary Design System
 
 Direction: **Obsidian Glass** (see `design/DECISION.md`). Calm obsidian solids for data, liquid glass
 for floating chrome, one spectral signature for moving bytes.
@@ -362,7 +362,7 @@ music-note, playlist, thumbnail, picture-in-picture).
 | `logo-mark.svg` | Universal mark (indigo glass prism, 5 segmented spectral rays) — works on light & dark |
 | `logo-mark-on-dark.svg` | White-glass mark for dark tiles / dark UI |
 | `logo-mark-mono.svg` | Single colour, `currentColor` |
-| `logo-wordmark-dark.svg` / `-light.svg` | Mark + "Prism" (Inter 640, outlined) for **dark** / **light** backgrounds |
+| `logo-wordmark-dark.svg` / `-light.svg` | Mark + "Tributary" (Inter 640, outlined) for **dark** / **light** backgrounds |
 | `app-icon.svg` | 1024 master: obsidian rounded tile, ambient violet light, glass prism, rays bleeding off the edge |
 | `app-icon-small.svg` | Hand-tuned ≤ 32 px master (solid white prism + 3 rays) |
 | `app-icon.ico` | Multi-size ICO: 16/24/32 from the small master, 48–256 from the full art |

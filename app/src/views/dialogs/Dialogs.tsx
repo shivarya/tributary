@@ -267,7 +267,7 @@ function PropertiesDialog({ id, onClose }: { id: string | null; onClose: () => v
   const categories = useApp((s) => s.categories);
   const showCats = useCategoriesShown();
   const maxConn = useApp((s) => s.settings?.downloads.maxConnections ?? 32);
-  const [f, setF] = useState<Required<Pick<ItemPatch, "fileName" | "saveDir" | "description" | "category" | "connections" | "url">> & { checksum: string; username: string; password: string }>({
+  const [f, setF] = useState<Required<Pick<ItemPatch, "fileName" | "saveDir" | "description" | "category" | "connections" | "url">> & { checksum: string; mirrors: string; username: string; password: string }>({
     fileName: "",
     saveDir: "",
     description: "",
@@ -275,12 +275,13 @@ function PropertiesDialog({ id, onClose }: { id: string | null; onClose: () => v
     connections: 8,
     url: "",
     checksum: "",
+    mirrors: "",
     username: "",
     password: "",
   });
   useEffect(() => {
     if (item)
-      setF({ fileName: item.fileName, saveDir: item.saveDir, description: item.description, category: item.category, connections: item.connections, url: item.url, checksum: item.checksum ?? "", username: "", password: "" });
+      setF({ fileName: item.fileName, saveDir: item.saveDir, description: item.description, category: item.category, connections: item.connections, url: item.url, checksum: item.checksum ?? "", mirrors: item.mirrors.join("\n"), username: "", password: "" });
     // reset the form only when another item is opened
   }, [id]);
   if (!item) return <Modal open={false} onClose={onClose}>{null}</Modal>;
@@ -294,6 +295,7 @@ function PropertiesDialog({ id, onClose }: { id: string | null; onClose: () => v
     if (f.connections !== item.connections) patch.connections = f.connections;
     if (f.url !== item.url) patch.url = f.url;
     if (f.checksum !== (item.checksum ?? "")) patch.checksum = f.checksum || null;
+    if (f.mirrors.trim() !== item.mirrors.join("\n")) patch.mirrors = f.mirrors.split(/\s+/).filter(Boolean);
     if (f.username) {
       patch.username = f.username;
       patch.password = f.password;
@@ -340,6 +342,11 @@ function PropertiesDialog({ id, onClose }: { id: string | null; onClose: () => v
           </button>
         </div>
       </Field>
+      {item.kind === "http" && item.status !== "completed" && (
+        <Field label={t("Other links to the same file")} hint={t("One per line. Parts come from all of them at once. Add a checksum to be sure the files are identical.")}>
+          <TextArea value={f.mirrors} onChange={(v) => set("mirrors", v)} label={t("Other links to the same file")} placeholder="https://…" />
+        </Field>
+      )}
       <div className="row2">
         {showCats && (
           <Field label={t("Category")}>
@@ -695,11 +702,11 @@ export function RefreshUrlDialog({ id, onClose }: { id: string | null; onClose: 
       }
     >
       {phase === "manual" && <p className="dialog-text">
-        {t("Expired links (403 / 410) can be replaced without losing progress. Open the original page again, copy the fresh download link and paste it here — Prism checks that it is the same file.")}
+        {t("Expired links (403 / 410) can be replaced without losing progress. Open the original page again, copy the fresh download link and paste it here — Tributary checks that it is the same file.")}
       </p>}
       <p className="dialog-text" role="status">
         {phase === "opening" && t("Waiting for the browser extension…")}
-        {phase === "waiting" && t("Start the same download again in the browser tab Prism opened.")}
+        {phase === "waiting" && t("Start the same download again in the browser tab Tributary opened.")}
         {phase === "checking" && t("Checking the new download address…")}
         {phase === "accepted" && t("Address refreshed")}
         {(phase === "failed" || phase === "unmatched") && t("Browser refresh was unavailable or could not verify the file. Paste a new address to continue.")}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Prism — Base layer
+   Tributary — Base layer
    Reset · typography · scrollbars · focus · selection · materials
    (.glass / .glass-strong / .glass-subtle / .solid / .no-blur) · progress
    shimmer · reduced motion / transparency.
@@ -384,7 +384,7 @@ table { border-collapse: collapse; border-spacing: 0; }
 
 /* --------------------------------------------------------------------------
    8. Drawing only what changes (#396)
-   A download's window (progress, details, Prism Mini) stays on screen while
+   A download's window (progress, details, Tributary Mini) stays on screen while
    the download runs, so it draws only when something changes: no shimmer or
    pulse looping, and no tween between two progress updates. The page shows
    them twice a second; tweened, they kept it drawing 60 frames a second.

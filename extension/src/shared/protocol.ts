@@ -10,7 +10,7 @@
  */
 
 export const PROTOCOL_VERSION = 1;
-export const NATIVE_HOST_NAME = 'dev.prism.host';
+export const NATIVE_HOST_NAME = 'io.github.shivarya.tributary.host';
 
 export type BrowserName = 'chrome' | 'edge' | 'brave' | 'opera' | 'vivaldi' | 'chromium' | 'firefox';
 export type BypassKey = 'alt' | 'shift' | 'ctrl' | 'meta' | 'none';
@@ -27,13 +27,13 @@ export interface CaptureSettings {
   minSize: number;
   /** Sites never captured: `example.com` (incl. subdomains), `*.example.com`, or a URL glob `https://x.com/dl/*`. */
   excludedSites: string[];
-  /** Holding this key while clicking a link lets the browser handle the download (or, with `holdToCapture`, sends it to Prism). */
+  /** Holding this key while clicking a link lets the browser handle the download (or, with `holdToCapture`, sends it to Tributary). */
   bypassKey: BypassKey;
   /** Inverts the key (#191): the browser keeps every download unless the key is held while clicking. Needs a key other than `none`. */
   holdToCapture: boolean;
   /** Show the floating "Download this video" button. */
   showVideoButton: boolean;
-  /** `full`: the "Download" pill; `compact`: a small round Prism button (#215). */
+  /** `full`: the "Download" pill; `compact`: a small round Tributary button (#215). */
   videoButtonStyle: VideoButtonStyle;
   /** Hosts whose pages are resolved by the app (`probeVideo`, yt-dlp) instead of sniffed streams. */
   videoSites: string[];

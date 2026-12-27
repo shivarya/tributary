@@ -888,7 +888,7 @@ pub async fn next_schedule_runs(core: State<'_, Core>) -> CmdResult<Vec<(String,
     Ok(core.next_schedule_runs())
 }
 
-/// "When everything is done" (#467), for this run of Prism only.
+/// "When everything is done" (#467), for this run of Tributary only.
 #[tauri::command]
 pub async fn when_done(core: State<'_, Core>) -> CmdResult<prism_core::model::PostAction> {
     Ok(core.when_done())
@@ -1071,7 +1071,7 @@ pub async fn open_browser(browser: String) -> CmdResult<()> {
     crate::integration::open_browser(&browser)
 }
 
-/// Opens Prism's Chrome Web Store page in `browser`, or in the default browser when that one
+/// Opens Tributary's Chrome Web Store page in `browser`, or in the default browser when that one
 /// can't be started.
 /// Linux: plays a sound through the system's player (Settings › Sounds' preview); elsewhere the
 /// window plays it itself.
@@ -1166,7 +1166,7 @@ pub async fn toggle_dropzone(app: AppHandle) -> CmdResult<bool> {
 #[tauri::command]
 pub async fn main_window_starts_visible(core: State<'_, Core>) -> CmdResult<bool> {
     // The main window is created hidden and the UI shows it after its first paint, unless
-    // Prism started in the background (autostart) or "Start minimized" is on: then it stays
+    // Tributary started in the background (autostart) or "Start minimized" is on: then it stays
     // in the tray until the user opens it. A main window created again (after it was closed in
     // the tray, see windows::release_main_later) is one the user asked for.
     use std::sync::atomic::Ordering;
@@ -1175,8 +1175,8 @@ pub async fn main_window_starts_visible(core: State<'_, Core>) -> CmdResult<bool
         || core.settings().general.starts_with_main_window(background))
 }
 
-/// Identifies this run of Prism, so a main window created again after a while in the tray can
-/// keep choices that last until Prism quits (an update postponed with "Later").
+/// Identifies this run of Tributary, so a main window created again after a while in the tray can
+/// keep choices that last until Tributary quits (an update postponed with "Later").
 #[tauri::command]
 pub fn app_run_id() -> u64 {
     static RUN: std::sync::OnceLock<u64> = std::sync::OnceLock::new();

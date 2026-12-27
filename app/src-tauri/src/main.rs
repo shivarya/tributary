@@ -1,4 +1,4 @@
-//! Prism desktop shell (Tauri 2).
+//! Tributary desktop shell (Tauri 2).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -31,9 +31,9 @@ pub(crate) static QUITTING: AtomicBool = AtomicBool::new(false);
 /// Started with `--background` / `--minimized` (autostart at login passes `--background`).
 pub(crate) static STARTED_IN_BACKGROUND: AtomicBool = AtomicBool::new(false);
 
-/// Started at sign-in, Windows gives Prism `C:\Windows\System32` as its working folder, and
+/// Started at sign-in, Windows gives Tributary `C:\Windows\System32` as its working folder, and
 /// every tool it runs inherits it. yt-dlp (Python) then failed with "Permission denied:
-/// 'C:\Windows\system32\tmp….tmp'" (#386). Prism's own data folder is always writable.
+/// 'C:\Windows\system32\tmp….tmp'" (#386). Tributary's own data folder is always writable.
 #[cfg(windows)]
 fn leave_windows_folder() {
     let (Ok(cwd), Some(windows)) = (std::env::current_dir(), std::env::var_os("SystemRoot")) else {
@@ -54,7 +54,7 @@ fn leave_windows_folder() {
 fn main() {
     #[cfg(windows)]
     cpu_env::restore();
-    // Linux: WebKitGTK picks its renderer itself (#36, #41, #44). Prism 1.1.8–1.2.2 forced the
+    // Linux: WebKitGTK picks its renderer itself (#36, #41, #44). Tributary 1.1.8–1.2.2 forced the
     // previous one (WEBKIT_DISABLE_DMABUF_RENDERER=1) for less memory, which left windows empty,
     // half drawn or no longer redrawn on KDE Plasma (Intel), Hyprland (AMD) and XWayland. A
     // WEBKIT_DISABLE_DMABUF_RENDERER set by the user still applies, as for any WebKitGTK app.
@@ -75,8 +75,8 @@ fn main() {
         std::thread::spawn(keep_explorerframe_loaded);
     }
     match prism_core::platform::desktop_session() {
-        Some(session) => tracing::info!(%session, "Prism {} starting", prism_core::APP_VERSION),
-        None => tracing::info!("Prism {} starting", prism_core::APP_VERSION),
+        Some(session) => tracing::info!(%session, "Tributary {} starting", prism_core::APP_VERSION),
+        None => tracing::info!("Tributary {} starting", prism_core::APP_VERSION),
     }
     // Release builds have no console: make sure a panic always reaches the log file.
     let default_hook = std::panic::take_hook();
@@ -110,7 +110,7 @@ fn main() {
         .plugin({
             use tauri_plugin_window_state::StateFlags;
             // Position, size and maximized only: restoring "visible" would show the main window
-            // at login or with Start minimized whenever it was open when Prism last quit, and
+            // at login or with Start minimized whenever it was open when Tributary last quit, and
             // "decorated" would put back a frame an older version saved (#79).
             let mut state = tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::all() - StateFlags::VISIBLE - StateFlags::DECORATIONS)
@@ -129,7 +129,7 @@ fn main() {
         .setup(move |app| {
             let handle = app.handle().clone();
             let core = tauri::async_runtime::block_on(Core::start(CoreOptions::default()))
-                .map_err(|e| format!("Prism failed to start: {e:#}"))?;
+                .map_err(|e| format!("Tributary failed to start: {e:#}"))?;
             app.manage(core.clone());
             send::init(&handle);
             announcements::init(&handle);
@@ -171,7 +171,7 @@ fn main() {
                 windows::apply_zoom(&handle, settings.appearance.ui_zoom());
                 windows::restore_main(&handle, &main);
                 // "Start minimized" and autostart keep the window closed, hidden tray icon or
-                // not: starting Prism again brings the window back (single instance).
+                // not: starting Tributary again brings the window back (single instance).
                 let show = settings.general.starts_with_main_window(background);
                 if show && windows::SHOW_ON_CREATE {
                     // macOS: WKWebView doesn't paint into a hidden window. Linux (#30): a hidden
@@ -207,7 +207,7 @@ fn main() {
             core.arm_wake_timers();
             // Fetch yt-dlp/deno (and ffmpeg if there is no system copy) in the background so the
             // first "Download video" click doesn't wait for a tool download. yt-dlp is then
-            // brought up to date once a day while Prism runs: sites change faster than Prism
+            // brought up to date once a day while Tributary runs: sites change faster than Tributary
             // restarts (#324).
             if settings.video.auto_update {
                 let c = core.clone();
@@ -228,12 +228,12 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Prism Send listens only while its window is open.
+            // Tributary Send listens only while its window is open.
             if window.label() == "send" && matches!(event, WindowEvent::Destroyed) {
                 send::window_gone(window.app_handle());
             }
             // The main window's theme changed (Windows switched between light and dark, or
-            // Prism's theme now follows it): the Mica behind it switches too (it was picked only
+            // Tributary's theme now follows it): the Mica behind it switches too (it was picked only
             // when the window opened).
             if window.label() == "main"
                 && let WindowEvent::ThemeChanged(_) = event
@@ -247,13 +247,13 @@ fn main() {
             {
                 api.prevent_close();
                 if window.state::<Core>().settings().general.close_to_tray {
-                    tracing::info!("main window closed, Prism stays in the tray");
+                    tracing::info!("main window closed, Tributary stays in the tray");
                     let _ = window.hide();
                     windows::update_dock(window.app_handle(), false);
                     windows::release_main_later(window.app_handle());
                 } else {
-                    // "Close button hides to the tray" is off: the close button quits Prism (it
-                    // used to close just the window and leave Prism running with no way back).
+                    // "Close button hides to the tray" is off: the close button quits Tributary (it
+                    // used to close just the window and leave Tributary running with no way back).
                     let app = window.app_handle().clone();
                     tauri::async_runtime::spawn(async move { quit(&app).await });
                 }
@@ -401,17 +401,17 @@ fn main() {
             send::open_send,
         ])
         .build(main_window_title_bar(tauri::generate_context!()))
-        .expect("error while building Prism");
+        .expect("error while building Tributary");
 
     app.run(move |app, event| {
-        // Prism lives in the tray: closing the last window must not exit.
+        // Tributary lives in the tray: closing the last window must not exit.
         if let RunEvent::ExitRequested { api, code, .. } = &event
             && code.is_none()
             && !QUITTING.load(Ordering::SeqCst)
         {
             api.prevent_exit();
         }
-        // macOS: clicking the Dock icon (or `open -a Prism`) brings back the hidden main window.
+        // macOS: clicking the Dock icon (or `open -a Tributary`) brings back the hidden main window.
         #[cfg(target_os = "macos")]
         if let RunEvent::Reopen { .. } = &event {
             windows::show_main(app);
@@ -426,11 +426,11 @@ fn main() {
     });
 }
 
-/// How long Prism may take to save when the system ends it: Windows calls a program that takes
+/// How long Tributary may take to save when the system ends it: Windows calls a program that takes
 /// 5 seconds unresponsive, and ends it.
 const SYSTEM_EXIT_TIME: std::time::Duration = std::time::Duration::from_secs(4);
 
-/// Prism is ending without [`quit`]: ⌘Q, the Dock or another program on macOS (#399), logging out
+/// Tributary is ending without [`quit`]: ⌘Q, the Dock or another program on macOS (#399), logging out
 /// or shutting down Windows. The event loop is already over and the process ends when this
 /// returns, so the downloads are saved here, as `quit` saves them.
 fn save_before_system_exit(app: &AppHandle) {
@@ -453,7 +453,7 @@ fn save_before_system_exit(app: &AppHandle) {
 /// no buttons at all. Windows and macOS switch the frame of the open window, as before.
 fn main_window_title_bar<R: tauri::Runtime>(mut context: tauri::Context<R>) -> tauri::Context<R> {
     if cfg!(target_os = "linux") {
-        let db = prism_core::paths::data_dir().join("prism.db");
+        let db = prism_core::paths::data_dir().join("tributary.db");
         let system_title_bar = prism_core::db::saved_settings(&db)
             .is_some_and(|settings| settings.appearance.system_title_bar);
         for window in context
@@ -469,7 +469,7 @@ fn main_window_title_bar<R: tauri::Runtime>(mut context: tauri::Context<R>) -> t
     context
 }
 
-/// macOS app menu: the standard menu plus "Show Prism" (⌘0), so the main window can always be
+/// macOS app menu: the standard menu plus "Show Tributary" (⌘0), so the main window can always be
 /// reached even when the menu-bar icon is hidden.
 #[cfg(target_os = "macos")]
 fn mac_menu(app: &AppHandle) -> tauri::Result<()> {
@@ -478,12 +478,18 @@ fn mac_menu(app: &AppHandle) -> tauri::Result<()> {
     if let Some(first) = menu.items()?.into_iter().next()
         && let Some(sub) = first.as_submenu()
     {
-        let show = MenuItem::with_id(app, "show-main", "Show Prism", true, Some("CmdOrCtrl+0"))?;
+        let show = MenuItem::with_id(
+            app,
+            "show-main",
+            "Show Tributary",
+            true,
+            Some("CmdOrCtrl+0"),
+        )?;
         sub.insert(&show, 1)?;
         sub.insert(&PredefinedMenuItem::separator(app)?, 2)?;
     }
     // The system's "Close Window" does nothing in a window without the system title bar, and
-    // closes the whole window under an open Settings sheet (#453). Prism's own asks the window,
+    // closes the whole window under an open Settings sheet (#453). Tributary's own asks the window,
     // which closes what is on top.
     let mut has_shortcut = false;
     for item in menu.items()? {
@@ -533,7 +539,7 @@ pub async fn quit(app: &AppHandle) {
     if QUITTING.swap(true, Ordering::SeqCst) {
         return;
     }
-    tracing::info!("quitting Prism");
+    tracing::info!("quitting Tributary");
     if let Some(core) = app.try_state::<Core>() {
         save_downloads(&core).await;
     }
@@ -542,7 +548,7 @@ pub async fn quit(app: &AppHandle) {
 
 /// Checkpoints and stops every download.
 async fn save_downloads(core: &Core) {
-    // "Continue downloads when Prism starts" (#213): remember what is running, as an update does.
+    // "Continue downloads when Tributary starts" (#213): remember what is running, as an update does.
     if core.settings().downloads.continue_on_start {
         core.shutdown_for_restart().await;
     } else {
@@ -590,7 +596,7 @@ pub fn apply_shell_settings(app: &AppHandle, settings: &Settings) {
     tray::sync_visibility(app, settings.general.hide_tray_icon);
 }
 
-/// Whether Prism's startup entry is turned off in Task Manager or Settings › Apps › Startup.
+/// Whether Tributary's startup entry is turned off in Task Manager or Settings › Apps › Startup.
 /// Windows keeps that choice beside the Run entry; the first byte is odd when it's off.
 #[cfg(windows)]
 fn startup_turned_off_in_windows(app: &AppHandle) -> bool {
@@ -654,7 +660,7 @@ fn mica_dark(theme: prism_core::settings::Theme, system: Option<tauri::Theme>) -
     }
 }
 
-/// The theme a window is told to keep: Prism's own, or none to follow the system.
+/// The theme a window is told to keep: Tributary's own, or none to follow the system.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn window_theme(theme: prism_core::settings::Theme) -> Option<tauri::Theme> {
     match theme {
@@ -686,7 +692,7 @@ fn keep_explorerframe_loaded() {
 }
 
 /// macOS gives an app 256 open files and sockets, Linux usually 1024. Twenty torrents with their
-/// peers and files need more, and nothing in Prism works once they run out (#408).
+/// peers and files need more, and nothing in Tributary works once they run out (#408).
 #[cfg(unix)]
 fn raise_open_file_limit() {
     // What macOS allows at most (OPEN_MAX), and plenty.
@@ -743,9 +749,9 @@ pub(crate) fn apply_window_material(window: &tauri::WebviewWindow, settings: &Se
     #[cfg(target_os = "windows")]
     {
         round_corners(window);
-        // The window keeps Prism's theme. Left to follow Windows, it took the system's back on
+        // The window keeps Tributary's theme. Left to follow Windows, it took the system's back on
         // every settings broadcast (one comes after waking from sleep), which turned the Mica
-        // light under Prism's dark theme, or dark under the light one (#174).
+        // light under Tributary's dark theme, or dark under the light one (#174).
         let _ = window.set_theme(window_theme(settings.appearance.theme));
         // Lightweight mode (#396) leaves the material out as well.
         if settings.appearance.material() {
@@ -789,7 +795,7 @@ fn open_targets(argv: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Linux desktops may hand a file over as a `file://` URL (the launcher's `Exec=prism %U`).
+/// Linux desktops may hand a file over as a `file://` URL (the launcher's `Exec=tributary %U`).
 fn local_path(arg: &str) -> Option<String> {
     if !arg.starts_with("file://") {
         return None;
@@ -818,7 +824,7 @@ fn handle_args(app: &AppHandle, argv: &[String]) {
 }
 
 /// Linux (#40): glibc gives threads that allocate their own memory arenas, and memory freed in
-/// them rarely goes back to the system, so a download with 32 connections left Prism holding a
+/// them rarely goes back to the system, so a download with 32 connections left Tributary holding a
 /// few times what it used. Two arenas are plenty (measured: same speed, half the peak).
 fn limit_malloc_arenas() {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
@@ -828,7 +834,7 @@ fn limit_malloc_arenas() {
     }
 }
 
-/// Linux: the web process of a closed window stayed until Prism quit, with 100 MB or more and its
+/// Linux: the web process of a closed window stayed until Tributary quit, with 100 MB or more and its
 /// GPU context, so every download window and every trip to the tray added one. End it together
 /// with its window.
 fn end_closed_web_processes() -> tauri::plugin::TauriPlugin<tauri::Wry> {
@@ -1148,7 +1154,7 @@ fn side_effects(
                 _ => return,
             };
             let title = i18n::tr(text, &[("secs", &seconds.to_string())]);
-            notify(&title, &i18n::tr("Open Prism to cancel it.", &[]));
+            notify(&title, &i18n::tr("Open Tributary to cancel it.", &[]));
         }
         CoreEvent::Notify { title, body } => notify(title, body),
         CoreEvent::LeftToBrowser { host } => notify(
@@ -1170,7 +1176,7 @@ fn side_effects(
             }
         }
         CoreEvent::MediaJob(job) => {
-            // A long conversion that finished while nobody was looking at Prism.
+            // A long conversion that finished while nobody was looking at Tributary.
             use prism_core::media::{JobState, MediaOp};
             let took = job.finished_at.zip(job.started_at).map(|(b, a)| b - a);
             let looking = app
@@ -1196,7 +1202,7 @@ fn side_effects(
             }
         }
         // Linux plays sounds here instead of in the main window (#41), and so does every system
-        // while the main window isn't there: some time after Prism went to the tray it's closed
+        // while the main window isn't there: some time after Tributary went to the tray it's closed
         // to free memory (#11). Each sound starts a player, so a burst of finished downloads
         // plays one a second at most (#153).
         CoreEvent::PlaySound { kind }
@@ -1292,7 +1298,7 @@ fn init_logging() -> Option<tracing_appender::non_blocking::WorkerGuard> {
     std::fs::create_dir_all(&dir).ok()?;
     let appender = tracing_appender::rolling::Builder::new()
         .rotation(tracing_appender::rolling::Rotation::DAILY)
-        .filename_prefix("prism")
+        .filename_prefix("tributary")
         .filename_suffix("log")
         .max_log_files(7)
         .build(&dir)
@@ -1301,7 +1307,7 @@ fn init_logging() -> Option<tracing_appender::non_blocking::WorkerGuard> {
     // The UDP tracker client's only warning is a failed recv_from, which it skips and carries on.
     // On Windows that is every ICMP port unreachable from a tracker that is down (os error
     // 10054): several lines a minute for one dead tracker.
-    let filter = EnvFilter::try_from_env("PRISM_LOG").unwrap_or_else(|_| {
+    let filter = EnvFilter::try_from_env("TRIBUTARY_LOG").unwrap_or_else(|_| {
         EnvFilter::new(
             "info,prism_core=info,prism_engine=info,hyper=warn,reqwest=warn,librqbit=warn,\
              librqbit_tracker_comms::tracker_comms_udp=error",
@@ -1347,7 +1353,7 @@ mod tests {
     }
 
     fn args(list: &[&str]) -> Vec<String> {
-        std::iter::once("prism")
+        std::iter::once("tributary")
             .chain(list.iter().copied())
             .map(String::from)
             .collect()

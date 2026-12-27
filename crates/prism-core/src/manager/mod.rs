@@ -141,6 +141,8 @@ pub struct ItemPatch {
     pub connections: Option<u8>,
     pub speed_limit: Option<u64>,
     pub checksum: Option<Option<String>>,
+    /// Other addresses of the same file, all of them.
+    pub mirrors: Option<Vec<String>>,
     pub username: Option<String>,
     pub password: Option<String>,
 }
@@ -194,7 +196,7 @@ pub(crate) struct Inner {
     pub ext_seen: std::sync::atomic::AtomicI64,
     /// ffmpeg resolved by the video service (managed or system), for the engine's remuxer.
     pub ffmpeg_path: Mutex<Option<PathBuf>>,
-    /// When a failed video last made Prism look for a newer yt-dlp.
+    /// When a failed video last made Tributary look for a newer yt-dlp.
     pub ytdlp_checked: Mutex<Option<std::time::Instant>>,
     /// One `probe_video` per page at a time: a second request waits for the first's result.
     pub probe_locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
@@ -217,14 +219,14 @@ impl Core {
         crate::rt::init();
         std::fs::create_dir_all(&opts.data_dir).context("create data dir")?;
         std::fs::create_dir_all(opts.data_dir.join("logs")).ok();
-        let db = Db::open(&opts.data_dir.join("prism.db")).context("open database")?;
+        let db = Db::open(&opts.data_dir.join("tributary.db")).context("open database")?;
         restrict_permissions(&opts.data_dir);
 
         let mut settings: Settings = db
             .get_setting("settings")?
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
-        // A limit left on when Prism closed doesn't slow down the next start (#478).
+        // A limit left on when Tributary closed doesn't slow down the next start (#478).
         if settings.downloads.limiter_off_on_start && settings.downloads.speed_limiter_enabled {
             settings.downloads.speed_limiter_enabled = false;
             db.set_setting("settings", &serde_json::to_string(&settings)?)?;
@@ -377,7 +379,7 @@ impl Core {
         }
         // After an in-app update: continue what was running before the restart.
         core.resume_after_restart();
-        // Closed with downloads running and "Continue downloads when Prism starts" on (#213).
+        // Closed with downloads running and "Continue downloads when Tributary starts" on (#213).
         if core.settings().downloads.continue_on_start {
             core.continue_items(interrupted);
         }
@@ -409,7 +411,7 @@ impl Core {
         let _ = self.0.events.send(event);
     }
 
-    /// The "Download complete" sound for something the shell finished by itself: a Prism Send
+    /// The "Download complete" sound for something the shell finished by itself: a Tributary Send
     /// transfer. Off when that sound is off.
     pub fn sound_complete(&self) {
         let s = self.settings().sounds;
@@ -481,7 +483,7 @@ impl Core {
 
     /// The proxy Settings › Proxy names for a request to `url` made outside the download
     /// engine (the in-app updater, #381), as one URL with its user name and password inside.
-    /// `None` = no proxy of Prism's own: the system's, or none, or a host on the bypass list.
+    /// `None` = no proxy of Tributary's own: the system's, or none, or a host on the bypass list.
     pub fn proxy_url_for(&self, url: &str) -> Option<String> {
         jobs::explicit_proxy_url(&self.settings(), &url::Url::parse(url).ok()?)
     }
@@ -666,6 +668,11 @@ impl Core {
                 move_file(&from, &to)?;
             }
         }
+        let mirrors = patch
+            .mirrors
+            .as_deref()
+            .map(|m| mirror_addresses(m, &current))
+            .transpose()?;
         let limit = patch.speed_limit;
         let connections = patch.connections;
         let mut state = self.0.state.lock();
@@ -714,6 +721,15 @@ impl Core {
             }
             if let Some(v) = patch.checksum {
                 item.checksum = v.filter(|s| !s.trim().is_empty());
+            }
+            if let Some(v) = mirrors {
+                if job.is_some() || state.starting.contains(id) {
+                    return Err(anyhow!("Pause the download before changing its address"));
+                }
+                if let Some(req) = item.request.as_mut().and_then(|r| r.as_object_mut()) {
+                    req.insert("mirrors".into(), serde_json::json!(v));
+                }
+                item.mirrors = v;
             }
             if let Some(url) = patch.url {
                 item.url = url.clone();
@@ -802,7 +818,7 @@ impl Core {
                 .get(id)
                 .cloned()
                 .ok_or_else(|| anyhow!("unknown item"))?;
-            // A received file (Prism Send) has nothing to download.
+            // A received file (Tributary Send) has nothing to download.
             if item.trashed || item.status == Status::Completed || item.kind == ItemKind::Received {
                 return Ok(());
             }
@@ -961,8 +977,8 @@ impl Core {
         }
     }
 
-    /// Finished downloads whose file is no longer where Prism saved it: moved, renamed or
-    /// deleted outside Prism (#225). Only where the folder itself is there, so an unplugged drive
+    /// Finished downloads whose file is no longer where Tributary saved it: moved, renamed or
+    /// deleted outside Tributary (#225). Only where the folder itself is there, so an unplugged drive
     /// or a network share that's away doesn't count as missing. Torrents (folders of files) aren't
     /// checked.
     pub fn missing_files(&self) -> Vec<String> {
@@ -1086,7 +1102,7 @@ impl Core {
             (Some(t), Some(hash)) => t.remove(&hash, delete_files).await.is_ok(),
             _ => false,
         };
-        // Finished, trashed before, or Prism just started: the session doesn't know it, and a
+        // Finished, trashed before, or Tributary just started: the session doesn't know it, and a
         // torrent with several files is a folder, not one file.
         if delete_files
             && !removed
@@ -1118,7 +1134,7 @@ impl Core {
         let Some(item) = st.items.get(id) else {
             return false;
         };
-        // Decided before, or added by a Prism that always made a folder.
+        // Decided before, or added by a Tributary that always made a folder.
         let request = item.request.as_ref();
         if request.is_some_and(|r| r.get("flat").is_some() || r.get("infoHash").is_some()) {
             return jobs::torrent_flat(item);
@@ -1741,7 +1757,7 @@ impl Core {
         }
         self.0.ipc.lock().take();
         platform::set_keep_awake(false);
-        // Fold the write-ahead log back into prism.db so the file on disk is complete.
+        // Fold the write-ahead log back into tributary.db so the file on disk is complete.
         self.0.db.checkpoint();
     }
 
@@ -1853,17 +1869,33 @@ impl Core {
         Ok(ImportReport { imported, skipped })
     }
 
+    /// The settings as a file, without the passwords and tokens in them.
     pub fn export_settings(&self) -> Result<String> {
-        Ok(serde_json::to_string_pretty(&self.settings())?)
+        let mut s = self.settings();
+        s.proxy.password.clear();
+        for p in &mut s.proxy.profiles {
+            p.password.clear();
+        }
+        s.hugging_face.token.clear();
+        s.archives.passwords.clear();
+        s.send.pin.clear();
+        Ok(serde_json::to_string_pretty(&s)?)
     }
 
     /// Settings from an exported file. A file can come from anyone, so it doesn't choose which
-    /// programs Prism runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
+    /// programs Tributary runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
     /// arguments, and the yt-dlp and ffmpeg paths stay this computer's. A file that asks for the
-    /// custom scanner keeps the scanner set here; the built-in ones (Auto, Defender, ClamAV) and
-    /// everything else come from the file.
+    /// custom scanner keeps the scanner set here; the built-in ones (Auto, Defender, ClamAV) come
+    /// from the file. For the same reason these stay as they are here:
+    /// - whose files are taken without asking, and passwords and tokens (an export has none);
+    /// - where traffic and tokens go: the proxy, the Hugging Face server;
+    /// - where files are saved or picked up, and which files here are read (a sound at
+    ///   `\\\\server\\x.wav` would sign in to that server);
+    /// - what the browser shares;
+    /// - safety checks that are on: a file can turn them on, not off.
     pub fn import_settings(&self, text: &str) -> Result<Settings> {
-        let mut s: Settings = serde_json::from_str(text).context("not a Prism settings file")?;
+        let mut s: Settings =
+            serde_json::from_str(text).context("not a Tributary settings file")?;
         let current = self.settings();
         s.antivirus.command = current.antivirus.command;
         s.antivirus.args = current.antivirus.args;
@@ -1874,7 +1906,33 @@ impl Core {
         s.video.ffmpeg_path = current.video.ffmpeg_path;
         // Imported preferences must never silently enable permanent deletion.
         s.video.remove_after_remux = false;
-        // Nor whether agents and scripts may control Prism (#232).
+        s.send = crate::settings::SendSettings {
+            alias: s.send.alias,
+            add_to_list: s.send.add_to_list,
+            fast: s.send.fast,
+            ..current.send
+        };
+        s.archives.passwords = current.archives.passwords;
+        s.archives.delete_after &= current.archives.delete_after;
+        s.proxy = current.proxy;
+        s.hugging_face = current.hugging_face;
+        s.video.cookies_from_browser = current.video.cookies_from_browser;
+        s.capture.browser_session = current.capture.browser_session;
+        s.capture.session_sites = current.capture.session_sites;
+        s.connection.torrent_folder = current.connection.torrent_folder;
+        s.connection.torrent_watch = current.connection.torrent_watch;
+        s.downloads.default_dir = current.downloads.default_dir;
+        s.downloads.recent_dirs = current.downloads.recent_dirs;
+        s.downloads.rules = current.downloads.rules;
+        s.downloads.mark_of_the_web |= current.downloads.mark_of_the_web;
+        s.downloads.verify_checksums |= current.downloads.verify_checksums;
+        s.antivirus.enabled |= current.antivirus.enabled;
+        s.general.check_updates |= current.general.check_updates;
+        s.sounds.custom_complete = current.sounds.custom_complete;
+        s.sounds.custom_failed = current.sounds.custom_failed;
+        s.sounds.custom_queue = current.sounds.custom_queue;
+        s.sounds.custom_added = current.sounds.custom_added;
+        // Nor whether agents and scripts may control Tributary (#232).
         s.automation = current.automation;
         self.replace_settings(s)
     }
@@ -2055,6 +2113,27 @@ fn file_name_stays_inside(item: &DownloadItem) -> bool {
 /// How long a finished download stays in the list with "as soon as they finish" (#492).
 const JUST_FINISHED_MS: i64 = 15_000;
 
+/// The addresses typed as other links to `item`'s file (Properties): web links only, each once.
+fn mirror_addresses(typed: &[String], item: &DownloadItem) -> Result<Vec<String>> {
+    const MOST: usize = 16;
+    let mut out: Vec<String> = Vec::new();
+    for line in typed.iter().map(|l| l.trim()).filter(|l| !l.is_empty()) {
+        let url = url::Url::parse(line)
+            .ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https") && u.has_host())
+            .ok_or_else(|| anyhow!("Invalid download address: {line}"))?;
+        let url = url.to_string();
+        if url != item.url && !out.contains(&url) {
+            out.push(url);
+        }
+    }
+    if !out.is_empty() && item.kind != ItemKind::Http {
+        return Err(anyhow!("Only web downloads can use other links"));
+    }
+    out.truncate(MOST);
+    Ok(out)
+}
+
 /// The speed people see: an average over a few seconds that changes once a second. What the jobs
 /// report moves four times a second, too much to read. The speed graph keeps the jobs' numbers.
 #[derive(Debug, Default)]
@@ -2114,7 +2193,12 @@ fn restrict_permissions(data_dir: &Path) {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(data_dir, std::fs::Permissions::from_mode(0o700));
-        for f in ["prism.db", "prism.db-wal", "prism.db-shm", "settings.json"] {
+        for f in [
+            "tributary.db",
+            "tributary.db-wal",
+            "tributary.db-shm",
+            "settings.json",
+        ] {
             let p = data_dir.join(f);
             if p.exists() {
                 let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
@@ -2153,20 +2237,20 @@ fn resume_part_path(item: &DownloadItem) -> Option<PathBuf> {
 /// The in-progress file, its sidecar directory and a video's temp folder.
 fn remove_partial_files(item: &DownloadItem, others: &FilesOfOthers) {
     if let Some(part) = resume_part_path(item).filter(|p| !others.has(p)) {
-        // Only Prism's own partial files/folders (the path may come from an imported list).
+        // Only Tributary's own partial files/folders (the path may come from an imported list).
         let name = part
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if name.ends_with(".prismpart.d") && part.is_dir() {
+        if name.ends_with(".tribpart.d") && part.is_dir() {
             let _ = std::fs::remove_dir_all(&part);
-        } else if name.ends_with(".prismpart") {
+        } else if name.ends_with(".tribpart") {
             prism_engine::remove_part_file(&part);
         }
     }
     if file_name_stays_inside(item) {
         let mut part = item.path().into_os_string();
-        part.push(".prismpart");
+        part.push(".tribpart");
         let part = PathBuf::from(part);
         if !others.has(&part) {
             prism_engine::remove_part_file(&part);
@@ -2307,7 +2391,7 @@ mod tests {
         remove_item_files(&item("file.zip"), &FilesOfOthers::default());
         assert!(!own.exists());
         // So does its partial file.
-        let part = save_dir.join("next.zip.prismpart");
+        let part = save_dir.join("next.zip.tribpart");
         std::fs::write(&part, "x").unwrap();
         remove_item_files(&item("next.zip"), &FilesOfOthers::default());
         assert!(!part.exists());

@@ -27,14 +27,14 @@ describe('extension translations', () => {
 
   it('substitutes values in English and Persian catalogs', () => {
     setLanguage('en');
-    expect(t('sentMany', '3')).toBe('Sent 3 items to Prism');
+    expect(t('sentMany', '3')).toBe('Sent 3 items to Tributary');
     expect(t('captureMimeTypesHint', ['/', '-', '*'])).toBe('One per line. Entries ending in /, - or * are prefixes.');
 
     setLanguage('fa');
     expect(getLanguage()).toBe('fa');
     expect(isRtl()).toBe(true);
     expect(t('connected')).toBe('متصل');
-    expect(t('sentMany', '3')).toBe('3 مورد به Prism ارسال شد');
+    expect(t('sentMany', '3')).toBe('3 مورد به Tributary ارسال شد');
     expect(t('captureMimeTypesHint', ['/', '-', '*'])).toBe('هر مورد در یک خط. موارد پایان‌یافته با /، - یا * پیشوند هستند.');
   });
 

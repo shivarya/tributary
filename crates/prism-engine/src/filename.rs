@@ -207,16 +207,35 @@ pub fn repair_mojibake(name: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
+/// Characters nobody sees that change how a name reads: with a right-to-left override
+/// (U+202E), `invoice[U+202E]fdp.exe` is shown as `invoiceexe.pdf`. The joiners (U+200C, U+200D) stay:
+/// Persian, Indic scripts and emoji need them.
+pub fn is_deceptive(c: char) -> bool {
+    matches!(
+        c,
+        '\u{61c}'
+            | '\u{200b}'
+            | '\u{200e}'
+            | '\u{200f}'
+            | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{206f}'
+            | '\u{feff}'
+    )
+}
+
 /// Makes `name` safe on Windows, Linux and macOS: strips directory components, replaces
 /// reserved characters and control characters with `_`, trims spaces and trailing dots,
 /// escapes reserved device names (`CON`, `COM1`, …) and limits the length (keeping the
-/// extension). A UTF-8 name read as Latin-1 is repaired first ([`repair_mojibake`]).
+/// extension). Characters that disguise a name are dropped ([`is_deceptive`]). A UTF-8 name read
+/// as Latin-1 is repaired first ([`repair_mojibake`]).
 pub fn sanitize(name: &str) -> String {
     let name = repair_mojibake(name);
     // Keep only the last path component (servers sometimes send paths).
     let base = name.rsplit(['/', '\\']).next().unwrap_or(&name);
     let mut s: String = base
         .chars()
+        .filter(|c| !is_deceptive(*c))
         .map(|c| match c {
             '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
             c if c.is_control() => '_',
@@ -300,6 +319,17 @@ pub fn unique_path(dir: &Path, name: &str, suffix: &str, overwrite: bool) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disguised_names_show_what_they_are() {
+        assert_eq!(sanitize("invoice\u{202e}fdp.exe"), "invoicefdp.exe");
+        assert_eq!(sanitize("a\u{200b}\u{2066}b\u{feff}.zip"), "ab.zip");
+        assert_eq!(sanitize("CON\u{200b}.txt"), "_CON.txt");
+        assert_eq!(sanitize("\u{202e}"), DEFAULT_NAME);
+        // Persian and emoji need their joiners.
+        assert_eq!(sanitize("می\u{200c}خواهم.pdf"), "می\u{200c}خواهم.pdf");
+        assert_eq!(sanitize("👩\u{200d}💻.png"), "👩\u{200d}💻.png");
+    }
 
     #[test]
     fn content_disposition_variants() {
@@ -416,20 +446,20 @@ mod tests {
         assert_eq!(numbered_name("a.tar.gz", 2), "a.tar (2).gz");
         assert_eq!(numbered_name("noext", 1), "noext (1)");
         let dir = tempfile::tempdir().unwrap();
-        let p = unique_path(dir.path(), "f.bin", ".prismpart", false).unwrap();
+        let p = unique_path(dir.path(), "f.bin", ".tribpart", false).unwrap();
         assert_eq!(p, dir.path().join("f.bin"));
         std::fs::write(dir.path().join("f.bin"), b"x").unwrap();
         assert_eq!(
-            unique_path(dir.path(), "f.bin", ".prismpart", false).unwrap(),
+            unique_path(dir.path(), "f.bin", ".tribpart", false).unwrap(),
             dir.path().join("f (1).bin")
         );
         assert_eq!(
-            unique_path(dir.path(), "f.bin", ".prismpart", true).unwrap(),
+            unique_path(dir.path(), "f.bin", ".tribpart", true).unwrap(),
             dir.path().join("f.bin")
         );
-        std::fs::write(dir.path().join("f (1).bin.prismpart"), b"x").unwrap();
+        std::fs::write(dir.path().join("f (1).bin.tribpart"), b"x").unwrap();
         assert_eq!(
-            unique_path(dir.path(), "f.bin", ".prismpart", false).unwrap(),
+            unique_path(dir.path(), "f.bin", ".tribpart", false).unwrap(),
             dir.path().join("f (2).bin")
         );
     }

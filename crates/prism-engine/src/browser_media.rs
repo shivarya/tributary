@@ -66,7 +66,7 @@ pub fn dismiss(url: &str) {
         cancel(id)
     }
 }
-/// Whether Prism has opened the stream.
+/// Whether Tributary has opened the stream.
 pub fn ready(id: &str) -> Option<bool> {
     Some(sessions().get(id)?.rx.is_none())
 }

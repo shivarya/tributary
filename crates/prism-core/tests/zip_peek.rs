@@ -191,7 +191,7 @@ async fn lists_a_zip_from_its_end_and_downloads_single_files() {
         Err(PeekProblem::Changed)
     );
     assert!(!out.join("IMG_0001.jpg").exists());
-    assert!(!out.join("IMG_0001.jpg.prismpart").exists());
+    assert!(!out.join("IMG_0001.jpg.tribpart").exists());
 
     // The window went away.
     core.cancel_capture(&info.id);

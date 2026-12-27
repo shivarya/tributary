@@ -1,6 +1,6 @@
-# Prism — Architecture
+# Tributary — Architecture
 
-Prism is an open-source, clean-room download manager in the spirit of Internet Download Manager (IDM):
+Tributary is an open-source, clean-room download manager in the spirit of Internet Download Manager (IDM):
 a fast multi-segment engine, deep browser integration, video grabbing, and a premium "liquid glass" desktop UI.
 
 ## 1. Stack decisions
@@ -12,7 +12,7 @@ a fast multi-segment engine, deep browser integration, video grabbing, and a pre
 | Desktop shell | **Tauri 2.12** (`app/src-tauri`) | Tiny binaries, native WebView (WebView2 / WebKitGTK / WKWebView), tray, notifications, single-instance, autostart plugins. Tauri 3 is still alpha. |
 | UI | **React 19 + TypeScript + Vite**, hand-written CSS with design tokens (CSS variables), `motion` for animation, `@tanstack/react-virtual` for the list, `zustand` for state | Fast iteration, mature ecosystem; CSS variables give us precise control over the glass material system. |
 | Browser extension | **Manifest V3** (Chromium family) + Firefox build from the same TypeScript source | One codebase, two manifests. |
-| Browser ↔ app | **Native messaging host** (`prism-native-host`, tiny Rust binary) → loopback HTTP to the app with a per-install bearer token | Native messaging is the only sanctioned channel from MV3; loopback keeps the host stateless and lets it auto-launch the app. |
+| Browser ↔ app | **Native messaging host** (`tributary-native-host`, tiny Rust binary) → loopback HTTP to the app with a per-install bearer token | Native messaging is the only sanctioned channel from MV3; loopback keeps the host stateless and lets it auto-launch the app. |
 | Video | **yt-dlp + ffmpeg**, managed (downloaded, checksum-verified, auto-updated) by `prism-core::video` | yt-dlp is the best-maintained extractor set; we accelerate plain HTTP formats with our own segmented engine. |
 | Storage | **SQLite** (WAL, `synchronous=NORMAL`, checkpoints) | Crash-safe history, queues, settings and resumable segment state. |
 | Torrent | **librqbit** (Apache-2.0) behind `prism-core::torrent` | Pure Rust, embeddable, magnet + .torrent, works on Windows/Linux/macOS. |
@@ -24,14 +24,13 @@ Cargo.toml                 workspace
 crates/
   prism-engine/            download engine library (no UI, no DB)
   prism-core/              application core: manager, db, queues, scheduler, grabber, video, ipc, platform
-  prism-native-host/       native messaging host binary (browser <-> app bridge)
+  tributary-native-host/       native messaging host binary (browser <-> app bridge)
   prism-testserver/        configurable local HTTP test server (throttle, drops, no-range, redirects, auth, limits) for tests + benchmarks
 app/                       Vite + React UI
   src-tauri/               Tauri 2 shell (commands, events, tray, windows)
 extension/                 MV3 extension (Chromium + Firefox builds)
 design/                    moodboard + hi-fi mockups (design exploration)
 docs/                      behavior report, research notes, design system, benchmarks, build docs
-marketing/                 promo assets
 packaging/                 installer hooks, native-messaging manifests, desktop files, flatpak
 scripts/                   build / bench / release scripts
 ```
@@ -45,9 +44,9 @@ flowchart LR
     POP[Popup: media on page] --> SW
     SW -- downloads.onDeterminingFilename<br/>webRequest sniffing --> SW
   end
-  SW <-- stdio JSON<br/>native messaging --> NH[prism-native-host]
+  SW <-- stdio JSON<br/>native messaging --> NH[tributary-native-host]
   NH -- HTTP 127.0.0.1:port<br/>Bearer token --> IPC
-  subgraph App[Prism app process]
+  subgraph App[Tributary app process]
     IPC[core::ipc axum server] --> MGR
     UI[React UI<br/>WebView] <-- invoke / events --> TAURI[Tauri commands]
     TAURI --> MGR[core::manager]
@@ -83,7 +82,7 @@ sequenceDiagram
     S-->>W: body chunks -> rate limiter -> positioned write
     W->>E: segment done -> steal: split largest remaining at midpoint
   end
-  E->>E: flush + fsync, verify size, rename .prismpart -> final
+  E->>E: flush + fsync, verify size, rename .tribpart -> final
   E->>M: Event::Completed
 ```
 
@@ -95,7 +94,7 @@ sequenceDiagram
 * **Server connection limits.** If a non-first connection is refused (`429`, `503`, `403` after a successful probe, connect refused/reset before any byte), the engine lowers that download's target connection count to the number currently active, records the limit in a shared per-host `HostLimits` table (so later downloads start below it) and retries the failed worker later with exponential backoff.
 * **Retries.** Transient errors (timeouts, resets, `5xx`, `429`, short reads) → exponential backoff with jitter (0.5 s · 2ⁿ, cap 30 s). A worker gives up after `max_retries` consecutive failures *without progress*; the download fails only when no worker can make progress. Fatal errors (`404`, `410`, `401` without credentials, disk full, validator mismatch) stop immediately with a typed error.
 * **Resume.** `ResumeState` holds URL, final URL, total size, ETag, Last-Modified and the segment list. On resume, the first request carries `If-Range` (ETag if strong, else Last-Modified); if the server answers `200` instead of `206`, or size/ETag changed, the engine reports `ValidatorMismatch` and the manager asks the user to restart. State is checkpointed by the manager: `snapshot → fsync data → persist snapshot`, so the persisted state never claims bytes that are not on disk (crash and power-loss safe).
-* **Disk I/O.** Data goes straight into `<final name>.prismpart` at its final offset (no temp-segment files, no slow merge/copy step); on completion it's fsynced and atomically renamed. Writes are positioned (`seek_write` on Windows, `write_all_at` on Unix) from a blocking pool in buffered chunks (default 1 MiB per worker). Windows: the file is marked **sparse** before `set_len` to avoid NTFS zero-fill stalls on out-of-order writes; Linux: `fallocate`. A free-space check runs before allocation.
+* **Disk I/O.** Data goes straight into `<final name>.tribpart` at its final offset (no temp-segment files, no slow merge/copy step); on completion it's fsynced and atomically renamed. Writes are positioned (`seek_write` on Windows, `write_all_at` on Unix) from a blocking pool in buffered chunks (default 1 MiB per worker). Windows: the file is marked **sparse** before `set_len` to avoid NTFS zero-fill stalls on out-of-order writes; Linux: `fallocate`. A free-space check runs before allocation.
 * **Speed limiting.** Hierarchical token buckets: each worker acquires bytes from `[download, queue, global]` limiters (≤ 16 KiB per acquire). Limits are live-adjustable; `0` = unlimited.
 * **Redirects, cookies, auth, proxy.** Redirects followed (max 10) and the final URL is reused by workers (falling back to the original URL if a signed redirect target expires). Cookies, Referer, User-Agent and arbitrary headers forwarded from the browser. Basic auth (reqwest), Digest (`digest_auth`, challenge/response), NTLM (`ntlmclient`, per-connection handshake — works because each worker owns one connection). Proxy: none / system / HTTP(S) / SOCKS5(h), per download or global.
 * **Mirrors & URL refresh.** Workers are distributed round-robin across validated mirrors (same size/validators); a failing mirror is benched. `change_url()` swaps the address of a running/paused download after validating size (IDM's "Refresh download address").
@@ -163,7 +162,7 @@ Extension → host → app messages are JSON objects `{ "type": ..., ... }`:
 | `status` | — | Health check for the integration status page. |
 
 Host → app is `POST /v1/message` with `Authorization: Bearer <token>`; the host launches the app (`prism --background`) if `ipc.json` is missing or stale and waits up to 5 s.
-Native messaging host name: `dev.prism.host`.
+Native messaging host name: `io.github.shivarya.tributary.host`.
 
 ## 7. UI architecture
 

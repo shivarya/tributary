@@ -60,10 +60,10 @@ fn spec(kind: &str) -> Spec {
             min_size: Some((560.0, 540.0)),
             ..s(640.0, 600.0, false, true, "Tools")
         },
-        // Prism Send: this device, the devices nearby, what to send, transfers.
+        // Tributary Send: this device, the devices nearby, what to send, transfers.
         "send" => Spec {
             min_size: Some((760.0, 540.0)),
-            ..s(920.0, 660.0, false, true, "Prism Send")
+            ..s(920.0, 660.0, false, true, "Tributary Send")
         },
         "addurl" => s(600.0, 300.0, true, false, "Add URL"),
         // With few rows it keeps this height (`useFitHeight` in MiniWindow.tsx only adds to it).
@@ -74,10 +74,10 @@ fn spec(kind: &str) -> Spec {
             if cfg!(windows) { 184.0 } else { 220.0 },
             true,
             false,
-            "Prism Mini",
+            "Tributary Mini",
         ),
-        "dropzone" => s(112.0, 112.0, true, false, "Prism Drop Zone"),
-        _ => s(720.0, 560.0, false, true, "Prism"),
+        "dropzone" => s(112.0, 112.0, true, false, "Tributary Drop Zone"),
+        _ => s(720.0, 560.0, false, true, "Tributary"),
     }
 }
 
@@ -347,7 +347,7 @@ pub fn open_tools(app: &AppHandle, request: &serde_json::Value) -> tauri::Result
     create(app, "tools", "tools", &route)
 }
 
-/// The Prism Send window: an open one gets the files as a `send-request` event and comes
+/// The Tributary Send window: an open one gets the files as a `send-request` event and comes
 /// forward; a new one reads them from its route.
 pub fn open_send(app: &AppHandle, paths: Vec<std::path::PathBuf>) -> tauri::Result<()> {
     let request = serde_json::json!({ "paths": paths });
@@ -390,8 +390,8 @@ fn zoom() -> f64 {
 fn text_scale() -> f64 {
     #[cfg(windows)]
     {
-        // `PRISM_TEXT_SIZE` stands in for the setting, so tests don't have to change Windows.
-        let percent = std::env::var("PRISM_TEXT_SIZE")
+        // `TRIBUTARY_TEXT_SIZE` stands in for the setting, so tests don't have to change Windows.
+        let percent = std::env::var("TRIBUTARY_TEXT_SIZE")
             .ok()
             .and_then(|v| v.parse().ok())
             .or_else(|| {
@@ -447,7 +447,7 @@ pub fn apply_zoom(app: &AppHandle, zoom: f64) {
     }
     for (label, w) in app.webview_windows() {
         let _ = w.set_zoom(zoom);
-        // Prism Mini fits itself to its rows (MiniWindow.tsx).
+        // Tributary Mini fits itself to its rows (MiniWindow.tsx).
         if label == "main" || label == "mini" {
             continue;
         }
@@ -549,7 +549,7 @@ fn create(app: &AppHandle, kind: &str, label: &str, route: &str) -> tauri::Resul
         .visible(SHOW_ON_CREATE && !matches!(kind, "mini" | "dropzone"))
         .focused(!matches!(kind, "mini" | "dropzone"));
     // HTML5 drag & drop (links from the browser) instead of Tauri's file-only handler, except in
-    // the Tools and Prism Send windows: files dropped there need their paths, which only Tauri's
+    // the Tools and Tributary Send windows: files dropped there need their paths, which only Tauri's
     // handler gives.
     let builder = if kind == "tools" || kind == "send" {
         builder
@@ -716,7 +716,7 @@ pub fn toggle_dropzone(app: &AppHandle) -> tauri::Result<bool> {
 }
 
 /// How long the main window waits hidden in the tray before it is closed to free its web view's
-/// memory (#11: WebView2 keeps 100+ MB that downloads don't need). Opening Prism creates a new
+/// memory (#11: WebView2 keeps 100+ MB that downloads don't need). Opening Tributary creates a new
 /// one; a quick close and reopen keeps the same window.
 #[cfg(not(target_os = "macos"))]
 const RELEASE_HIDDEN_MAIN_AFTER: Duration = Duration::from_secs(60);
@@ -724,7 +724,7 @@ const RELEASE_HIDDEN_MAIN_AFTER: Duration = Duration::from_secs(60);
 /// Set once the user opens the main window, so a newly created one shows itself after its first
 /// paint (see `commands::main_window_starts_visible`).
 pub static MAIN_WANTED: AtomicBool = AtomicBool::new(false);
-/// A new main window is on its way; another "Open Prism" meanwhile has nothing to do.
+/// A new main window is on its way; another "Open Tributary" meanwhile has nothing to do.
 static CREATING_MAIN: AtomicBool = AtomicBool::new(false);
 /// Counts trips to the tray and reopenings: only the latest trip's timer may close the window.
 #[cfg(not(target_os = "macos"))]
@@ -757,7 +757,7 @@ pub fn show_main(app: &AppHandle) {
 
 /// Linux (#236): whether the main window gets the system's title bar. GTK gives a window one, or
 /// not, when it is created: added to a window created without one (the setting switched on while
-/// Prism runs), it left the window with no buttons at all on KDE Plasma Wayland. So on Linux the
+/// Tributary runs), it left the window with no buttons at all on KDE Plasma Wayland. So on Linux the
 /// main window is created with the setting (see `main.rs` for the first one) and a change makes a
 /// new window instead of switching the frame of the one that is open.
 fn main_title_bar(app: &AppHandle) -> bool {
@@ -765,7 +765,7 @@ fn main_title_bar(app: &AppHandle) -> bool {
 }
 
 /// Linux (#236): a main window whose title bar is not what the setting asks for is replaced by
-/// a new one created with it; a hidden one is only closed (opening Prism creates the new one).
+/// a new one created with it; a hidden one is only closed (opening Tributary creates the new one).
 /// `show`: whether the new window is shown. Returns whether the window was replaced.
 pub fn match_main_title_bar(app: &AppHandle, show: bool) -> bool {
     let Some(w) = app.get_webview_window("main") else {
@@ -999,7 +999,7 @@ fn create_main(app: &AppHandle, show: bool) {
 #[cfg(target_os = "macos")]
 static DOCK_HIDDEN: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-/// macOS (#34): with "Hide the Dock icon" on, Prism has no Dock icon while it waits in the menu
+/// macOS (#34): with "Hide the Dock icon" on, Tributary has no Dock icon while it waits in the menu
 /// bar; while the main window is open the icon is there, so Cmd+Tab and the menu bar work.
 pub fn update_dock(app: &AppHandle, main_open: bool) {
     #[cfg(target_os = "macos")]
@@ -1031,7 +1031,7 @@ pub fn main_is_open(app: &AppHandle) -> bool {
         .is_some_and(|w| w.is_visible().unwrap_or(false))
 }
 
-/// The main window went to the tray, or Prism started there: after a while the hidden window is
+/// The main window went to the tray, or Tributary started there: after a while the hidden window is
 /// closed to free its memory (#11), and `show_main` creates it again. macOS keeps it.
 pub fn release_main_later(app: &AppHandle) {
     #[cfg(not(target_os = "macos"))]

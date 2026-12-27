@@ -259,7 +259,7 @@ export function removeFromGroups(groups: readonly CustomGroup[], ids: readonly s
   return groups.map((g) => ({ ...g, items: g.items.filter((id) => !out.has(id)) })).filter((g) => g.items.length > 0);
 }
 
-/** The user's groups without downloads that are gone from Prism; groups left empty go. */
+/** The user's groups without downloads that are gone from Tributary; groups left empty go. */
 export function pruneGroups(groups: readonly CustomGroup[], exists: (id: string) => boolean): CustomGroup[] {
   return groups.map((g) => ({ ...g, items: g.items.filter(exists) })).filter((g) => g.items.length > 0);
 }

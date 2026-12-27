@@ -30,7 +30,7 @@ export function itemMenu(ids: string[]): MenuEntry[] {
   }
 
   const done = one?.status === "completed";
-  // Files from another device (Prism Send): nothing to download or limit, no address.
+  // Files from another device (Tributary Send): nothing to download or limit, no address.
   const received = list.every((i) => i.kind === "received");
   const sendable = list.every((i) => i.status === "completed" && !st.missing[i.id]);
   const inQueue = list.some((i) => i.queueId);
@@ -103,7 +103,7 @@ export function itemMenu(ids: string[]): MenuEntry[] {
         ]
       : [];
 
-  const sendEntry: MenuEntry[] = sendable ? [{ label: t("Send with Prism Send…"), icon: "send", onSelect: () => openSend(list.map((i) => fullPath(i.saveDir, i.fileName))) }] : [];
+  const sendEntry: MenuEntry[] = sendable ? [{ label: t("Send with Tributary Send…"), icon: "send", onSelect: () => openSend(list.map((i) => fullPath(i.saveDir, i.fileName))) }] : [];
   const downloadEntries: MenuEntry[] = received
     ? []
     : [

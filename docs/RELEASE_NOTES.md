@@ -1,3 +1,39 @@
+# Tributary 1.5.0 — the first release
+
+Tributary is an independent fork of [Prism](https://github.com/FortoGraphy/prism-download-manager),
+based on Prism 1.4.4. The notes of the Prism versions it builds on follow below.
+
+## What's new in 1.5.0
+
+* **Download rules**: a folder, category and queue by site, name or size (by limburatorul, [Prism PR 296](https://github.com/FortoGraphy/prism-download-manager/pull/296)).
+* **Groups** in the download list (by burhanbty, [Prism PR 282](https://github.com/FortoGraphy/prism-download-manager/pull/282)).
+* **Column filters** in the download list (by EbiDevSharp, [Prism PR 444](https://github.com/FortoGraphy/prism-download-manager/pull/444)).
+* **Saved proxy profiles** (by EbiDevSharp, [Prism PR 529](https://github.com/FortoGraphy/prism-download-manager/pull/529)).
+* **Speeds in bits or bytes**, and a mark on files that are gone (by EbiDevSharp, [Prism PR 523](https://github.com/FortoGraphy/prism-download-manager/pull/523)).
+* **Web seeds** for torrents (by Rafet, [Prism PR 281](https://github.com/FortoGraphy/prism-download-manager/pull/281)).
+* **HLS streams with separate audio** are saved with their sound (by limburatorul, [Prism PR 331](https://github.com/FortoGraphy/prism-download-manager/pull/331)).
+* **Expired links** can be refreshed through the browser (by mmchokor, [Prism PR 441](https://github.com/FortoGraphy/prism-download-manager/pull/441)).
+* **uTP on Windows**: torrents reach peers that don't speak TCP, and often start faster.
+* **Other links to the same file**, in a download's *Properties*: parts come from all of them.
+
+### Fixes
+
+* Updating a Tributary installed in *Program Files* asks for an administrator instead of failing.
+
+### Security
+
+* File, device and video names no longer keep invisible characters that disguise a file's type.
+* Imported settings can't change where files, traffic or tokens go, which devices are trusted, or
+  switch protection off. Exported settings contain no passwords, tokens or PIN.
+* Receiving files: connections per device and their waiting time are limited, and impossible file
+  sizes are handled.
+* Torrents behind a SOCKS5 proxy show only its address. Until now peer search (DHT), UDP trackers,
+  local discovery and the open port went around it, and a proxy that couldn't be used was skipped.
+* Updated dependencies with known vulnerabilities, among them SQLite, rustls-webpki, serde_json,
+  url and Vite.
+* Other links to a file never get the cookies or passwords of the download's own site.
+* Notes from the authors are off until turned on.
+
 # Prism 1.4.4 — Sleep when it's done, and calmer downloads
 
 A fast, open-source download manager for Windows, Linux and macOS, with browser integration

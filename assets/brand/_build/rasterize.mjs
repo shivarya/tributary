@@ -1,6 +1,6 @@
 // Rasterizes assets/brand/*.svg → assets/brand/png/*.png with resvg.
 import { Resvg } from "@resvg/resvg-js";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 // Requires: npm i @resvg/resvg-js png-to-ico   (dev-only tooling)
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,4 +48,23 @@ for (const f of readdirSync(join(B, "tray")).filter((f) => f.endsWith(".svg"))) 
 
 // Multi-size ICO built from the hand-tuned PNGs (16/24/32 small master, 48–256 full art).
 writeFileSync(join(B, "app-icon.ico"), await pngToIco(ico));
+
+// The icons the app and the extension ship. The .icns comes from the Tauri CLI:
+//   cd app && npx tauri icon ../assets/brand/png/app-icon-1024.png -o ../assets/brand/tauri-icons
+const REPO = resolve(B, "..", "..");
+const use = (from, to) => copyFileSync(join(B, from), join(REPO, to));
+const icons = "app/src-tauri/icons";
+use("png/app-icon-32.png", `${icons}/32x32.png`);
+use("png/app-icon-64.png", `${icons}/64x64.png`);
+use("png/app-icon-128.png", `${icons}/128x128.png`);
+use("png/app-icon-256.png", `${icons}/128x128@2x.png`);
+use("png/app-icon-512.png", `${icons}/icon.png`);
+use("app-icon.ico", `${icons}/icon.ico`);
+for (const st of ["idle", "downloading"]) {
+  // Named after the taskbar they are for: the plain one is white, for dark taskbars.
+  use(`png/tray/tray-${st}-light-32.png`, `${icons}/tray/tray-${st}.png`);
+  use(`png/tray/tray-${st}-dark-32.png`, `${icons}/tray/tray-${st}-light.png`);
+  use(`png/tray/tray-${st}-template-64.png`, `${icons}/tray/tray-${st}-template.png`);
+}
+for (const s of [16, 32, 48, 128]) use(`png/app-icon-${s}.png`, `extension/static/icons/icon-${s}.png`);
 console.log("rasterized");

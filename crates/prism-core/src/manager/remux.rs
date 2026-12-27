@@ -20,8 +20,8 @@ pub(super) fn format(path: &Path, video: &Video) -> Option<&'static str> {
     }
 }
 
-/// Whether `item`, unfinished when Prism closed, is a whole file that was only being made into an
-/// MP4. A download still being fetched has its data in a `.prismpart` file, not under its name.
+/// Whether `item`, unfinished when Tributary closed, is a whole file that was only being made into an
+/// MP4. A download still being fetched has its data in a `.tribpart` file, not under its name.
 pub(super) fn was_cut_short(item: &super::DownloadItem, video: &Video) -> bool {
     let path = item.path();
     item.resume.is_none()

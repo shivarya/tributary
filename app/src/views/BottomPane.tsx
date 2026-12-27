@@ -166,7 +166,7 @@ function InfoTab({ id }: { id: string }) {
   if (!item) return null;
   const p = progressOf(item, progress);
   // [label, value, text to copy, the value is a web page to open (#224)]
-  // A file from another device (Prism Send) has no address, resume or queue of its own.
+  // A file from another device (Tributary Send) has no address, resume or queue of its own.
   const received = item.kind === "received";
   const took = !received && item.finishedAt && item.lastTryAt ? (item.finishedAt - item.lastTryAt) / 1000 : 0;
   const rows: [string, ReactNode, string?, boolean?][] = [

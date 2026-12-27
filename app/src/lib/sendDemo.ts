@@ -1,4 +1,4 @@
-// Prism Send in the browser preview (design reviews, screenshots): made-up devices nearby and
+// Tributary Send in the browser preview (design reviews, screenshots): made-up devices nearby and
 // transfers that move. `?send=request` / `?send=message` show what an incoming request or text
 // looks like. Never used inside the app.
 
@@ -66,21 +66,21 @@ const device = (id: string, alias: string, extra: Partial<SendDevice>): SendDevi
 });
 
 let devices: SendDevice[] = [
-  device("A1", "Blue Beam", { ip: "192.168.1.31", model: "Prism" }),
+  device("A1", "Blue Beam", { ip: "192.168.1.31", model: "Tributary" }),
   device("B2", "Pixel 9", { ip: "192.168.1.52", deviceType: "mobile", model: "Google Pixel", prism: false }),
-  device("C3", "Gold Beam", { ip: "192.168.1.18", model: "Prism", favourite: true }),
+  device("C3", "Gold Beam", { ip: "192.168.1.18", model: "Tributary", favourite: true }),
 ];
 
 const history: HistoryEntry[] = [
-  { id: "h1", direction: "in", device: "Pixel 9", at: now - 26 * 60_000, names: ["IMG_2041.jpg", "IMG_2042.jpg"], fileCount: 12, total: 48_300_000, text: null, folder: "C:\\Users\\you\\Downloads\\Prism Send", paths: [], ok: true },
-  { id: "h2", direction: "out", device: "Blue Beam", at: now - 3 * 3600_000, names: ["Prism-1.4.0-setup.exe"], fileCount: 1, total: 18_025_286, text: null, folder: null, paths: [], ok: true },
-  { id: "h3", direction: "in", device: "Gold Beam", at: now - 26 * 3600_000, names: [], fileCount: 0, total: 41, text: "https://prismdl.site — try this one", folder: null, paths: [], ok: true },
+  { id: "h1", direction: "in", device: "Pixel 9", at: now - 26 * 60_000, names: ["IMG_2041.jpg", "IMG_2042.jpg"], fileCount: 12, total: 48_300_000, text: null, folder: "C:\\Users\\you\\Downloads\\Tributary Send", paths: [], ok: true },
+  { id: "h2", direction: "out", device: "Blue Beam", at: now - 3 * 3600_000, names: ["Tributary-1.4.0-setup.exe"], fileCount: 1, total: 18_025_286, text: null, folder: null, paths: [], ok: true },
+  { id: "h3", direction: "in", device: "Gold Beam", at: now - 26 * 3600_000, names: [], fileCount: 0, total: 41, text: "https://example.com — try this one", folder: null, paths: [], ok: true },
 ];
 
 const transfers = new Map<string, Transfer>();
 
 function snapshot(): SendSnapshot {
-  return { status: { ...status }, devices, transfers: [...transfers.values()], history, request: null, folder: "C:\\Users\\you\\Downloads\\Prism Send" };
+  return { status: { ...status }, devices, transfers: [...transfers.values()], history, request: null, folder: "C:\\Users\\you\\Downloads\\Tributary Send" };
 }
 
 function run(tr: Transfer) {
@@ -118,7 +118,7 @@ function demoRequest(): IncomingRequest {
     ],
     fileCount: 3,
     total: 87_761_550,
-    folder: "C:\\Users\\you\\Downloads\\Prism Send",
+    folder: "C:\\Users\\you\\Downloads\\Tributary Send",
     freeSpace: 412_000_000_000,
     at: Date.now(),
   };

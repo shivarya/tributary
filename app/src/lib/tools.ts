@@ -12,8 +12,8 @@ import { showInFolderLabel } from "./platform";
 
 export const openTools = (request: ToolsRequest) => void attempt(api.openTools(request), t("Could not open Tools"));
 
-/** Prism Send, with files to send. */
-export const openSend = (paths: string[] = []) => void attempt(api.openSend(paths), t("Could not open Prism Send"));
+/** Tributary Send, with files to send. */
+export const openSend = (paths: string[] = []) => void attempt(api.openSend(paths), t("Could not open Tributary Send"));
 
 /** The selected finished files that are still there (all of the selection, or none). */
 export function selectedFilePaths(): string[] {

@@ -105,6 +105,8 @@ export interface ItemPatch {
   connections?: number;
   speedLimit?: number;
   checksum?: string | null;
+  /** Other links to the same file, all of them. */
+  mirrors?: string[];
   username?: string;
   password?: string;
 }
@@ -307,7 +309,7 @@ export const api = {
   startFilesDrag: (ids: string[]) => invoke<void>("start_files_drag", { ids }),
   /** Shows a file selected in its folder. */
   openPath: (path: string) => invoke<void>("open_path", { path }),
-  /** A newer Prism release, or null when up to date. */
+  /** A newer Tributary release, or null when up to date. */
   checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
   /** Downloads, installs and restarts into the update (progress: `update-progress` events). */
   installUpdate: () => invoke<void>("install_update"),
@@ -315,7 +317,7 @@ export const api = {
   extensionFolder: (firefox: boolean) => invoke<string | null>("extension_folder", { firefox }),
   /** Starts (or focuses) the browser. It can't be sent to `chrome://extensions` directly. */
   openBrowser: (browser: string) => invoke<void>("open_browser", { browser }),
-  /** Prism's Chrome Web Store page in that browser (the default browser if it can't start). */
+  /** Tributary's Chrome Web Store page in that browser (the default browser if it can't start). */
   openExtensionStore: (browser: string) => invoke<void>("open_extension_store", { browser }),
   /** Linux: a sound through the system's player (see NATIVE_SOUNDS). */
   /** Extract a finished archive (ZIP, 7z, RAR, tar…) into a folder beside it, which opens unless

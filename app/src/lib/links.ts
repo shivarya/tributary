@@ -2,11 +2,14 @@
 
 import { inTauri } from "./api";
 
-/** Prism on GitHub. */
-export const REPO_URL = "https://github.com/FortoGraphy/prism-download-manager";
+/** Tributary on GitHub. */
+export const REPO_URL = "https://github.com/shivarya/tributary";
 
-/** The invitation to the Prism server on Discord (it doesn't run out). */
-export const DISCORD_URL = "https://discord.gg/ftQqvC27PB";
+/** The project this app is a fork of (MIT). */
+export const UPSTREAM_URL = "https://github.com/FortoGraphy/prism-download-manager";
+
+/** Whether the browser extension can be had from the browsers' stores. Until then it is added by hand. */
+export const IN_STORES: boolean = false;
 
 export async function openUrl(url: string) {
   if (inTauri) {

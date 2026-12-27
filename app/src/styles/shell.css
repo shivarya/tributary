@@ -249,10 +249,10 @@ button.input:focus-visible { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3p
 
 /* ---- secondary window frame -------------------------------------------------- */
 /* With the system's title bar (#236) its frame has the corners and the caption buttons. The
-   mini window and the drop zone keep Prism's frame. */
+   mini window and the drop zone keep Tributary's frame. */
 html.system-frame:not([data-window="mini"], [data-window="dropzone"]) .caption { display: none; }
 html.system-frame:not([data-window="mini"], [data-window="dropzone"]) .wframe { border-radius: 0; }
-/* The system's title bar already names the window: Prism's own row goes, or keeps only its buttons. */
+/* The system's title bar already names the window: Tributary's own row goes, or keeps only its buttons. */
 html.system-frame:not([data-window="mini"], [data-window="dropzone"]) .wtitle:not(.wtitle--actions) { display: none; }
 html.system-frame:not([data-window="mini"], [data-window="dropzone"]) .wtitle--actions > :not(button, .caption) { visibility: hidden; }
 .wframe {
@@ -263,8 +263,8 @@ html.system-frame:not([data-window="mini"], [data-window="dropzone"]) .wtitle--a
   border-radius: var(--win-radius);
   overflow: hidden;
 }
-/* Their edge: they open over other windows, often of the same colour (a light Prism on a light
-   Prism). The system adds its shadow (see `create` in windows.rs), except on Linux. */
+/* Their edge: they open over other windows, often of the same colour (a light Tributary on a light
+   Tributary). The system adds its shadow (see `create` in windows.rs), except on Linux. */
 .wframe::after {
   content: "";
   position: absolute;

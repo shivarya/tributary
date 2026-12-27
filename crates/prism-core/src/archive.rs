@@ -67,7 +67,7 @@ pub struct Detected {
     split_digits: Option<usize>,
 }
 
-/// The archive a file name belongs to, if Prism can extract it.
+/// The archive a file name belongs to, if Tributary can extract it.
 pub fn detect(path: &Path) -> Option<Detected> {
     let name = path.file_name()?.to_string_lossy().into_owned();
     let lower = name.to_ascii_lowercase();
@@ -159,7 +159,7 @@ pub fn detect(path: &Path) -> Option<Detected> {
     found(*format, Part::First, &name[..name.len() - end.len()], None)
 }
 
-/// Whether Prism can extract a file of this name ("Extract here", the Download complete window).
+/// Whether Tributary can extract a file of this name ("Extract here", the Download complete window).
 pub fn is_archive_name(name: &str) -> bool {
     detect(Path::new(name)).is_some()
 }
@@ -179,7 +179,7 @@ pub struct Extracted {
 
 #[derive(Debug, thiserror::Error)]
 pub enum ExtractError {
-    #[error("{0} isn't an archive Prism can extract")]
+    #[error("{0} isn't an archive Tributary can extract")]
     NotAnArchive(String),
     #[error("some parts of the archive are missing: {}", .0.join(", "))]
     MissingParts(Vec<String>),
@@ -191,13 +191,13 @@ pub enum ExtractError {
     WrongPassword,
     #[error("not enough free space: the files need {need} bytes, {free} are free")]
     NoSpace { need: u64, free: u64 },
-    #[error("the archive unpacks to far more than it weighs, so Prism stopped")]
+    #[error("the archive unpacks to far more than it weighs, so Tributary stopped")]
     TooBig,
     #[error("the archive has more than {MAX_ENTRIES} files")]
     TooManyFiles,
     #[error("the archive is damaged: {0}")]
     Damaged(String),
-    #[error("Prism can't extract this archive: {0}")]
+    #[error("Tributary can't extract this archive: {0}")]
     Unsupported(String),
     #[error("{0}")]
     Io(#[from] io::Error),

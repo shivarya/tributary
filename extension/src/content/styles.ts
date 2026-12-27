@@ -86,7 +86,7 @@ export const VIDEO_BUTTON_CSS = `
 .empty, .loading { padding: 14px 10px; color: rgba(243,245,251,.65); display: flex; align-items: center; gap: 10px; }
 .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: #b8c3ff; animation: r .7s linear infinite; }
 @keyframes r { to { transform: rotate(360deg); } }
-/* Compact (#215): a small round Prism button; its close button shows on hover, as a badge. */
+/* Compact (#215): a small round Tributary button; its close button shows on hover, as a badge. */
 .wrap.compact .controls { position: relative; }
 .wrap.compact .pill { width: 34px; height: 34px; padding: 0; gap: 0; justify-content: center; }
 .wrap.compact .pill .label, .wrap.compact .pill .chev { display: none; }

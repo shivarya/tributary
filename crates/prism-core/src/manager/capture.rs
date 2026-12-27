@@ -190,7 +190,7 @@ fn new_id() -> String {
     uuid::Uuid::new_v4().simple().to_string()
 }
 
-/// Largest `.torrent` file Prism reads from a link (big torrents list a lot of pieces).
+/// Largest `.torrent` file Tributary reads from a link (big torrents list a lot of pieces).
 const MAX_TORRENT_FILE: usize = 16 << 20;
 
 /// A magnet link, or an http(s) link to a `.torrent` file.
@@ -309,7 +309,7 @@ pub(crate) fn direct_stream_name(title: &str, url: &str, mime: Option<&str>) -> 
     name_stem(title).map(|stem| format!("{stem}.{}", media_ext(url, mime)))
 }
 
-/// Whether the server named the file (Content-Disposition), not Prism from its address.
+/// Whether the server named the file (Content-Disposition), not Tributary from its address.
 fn server_named(probe: &jobs::ProbeResult, url: &str) -> bool {
     let from_address = |u: &str| {
         prism_engine::Url::parse(u)
@@ -591,6 +591,7 @@ impl Core {
             save_dir,
             rule,
             queue_id,
+            ..
         } = place(
             &self.0.state.lock(),
             &[Some(&n.url), n.referer.as_deref()],
@@ -1023,7 +1024,7 @@ impl Core {
                     Some(n) => categories::classify(&categories, n),
                     None => e.category.clone(),
                 };
-                // A name Prism only guessed from the address gives way to the server's, as for a
+                // A name Tributary only guessed from the address gives way to the server's, as for a
                 // single link (#264: short links name the file only in their answer).
                 let file_name = match typed {
                     Some(n) => Some(n),
@@ -1727,7 +1728,7 @@ impl Core {
 
     // ----- browser messages --------------------------------------------------------------------
 
-    /// Tries a browser download's link before Prism takes it over (`None`: not tried, or no
+    /// Tries a browser download's link before Tributary takes it over (`None`: not tried, or no
     /// answer within [`TRY_LINK_TIME`], so the extension's hand-off still answers in time).
     async fn try_link(
         &self,
@@ -1833,7 +1834,7 @@ impl Core {
                 .map(String::from)
         };
         let fail = |code: &str, message: String| serde_json::json!({"ok": false, "error": {"code": code, "message": message}});
-        let app = serde_json::json!({"name": "Prism", "version": crate::APP_VERSION});
+        let app = serde_json::json!({"name": "Tributary", "version": crate::APP_VERSION});
         match ty {
             "browserMedia" => {
                 use prism_engine::browser_media as bridge;
@@ -1922,6 +1923,7 @@ impl Core {
                     }
                     _ => invalid(),
                 }
+            }
             "refreshOpen" | "refreshDownload" | "refreshCancel" => {
                 self.handle_address_refresh(&msg).await
             }
@@ -2005,7 +2007,7 @@ impl Core {
                     ..Default::default()
                 };
                 let settings = self.settings();
-                // "Download with Prism" on a link to a model on Hugging Face: the model window.
+                // "Download with Tributary" on a link to a model on Hugging Face: the model window.
                 if is_get(&n)
                     && let Some(crate::huggingface::Link::Repo(_)) = crate::huggingface::parse(
                         &n.url,
@@ -2018,12 +2020,12 @@ impl Core {
                     return serde_json::json!({"ok": true, "accepted": true});
                 }
                 // Sites behind a bot check (Cloudflare's "Just a moment...", e.g. softpedia.com)
-                // answer Prism with a page only the browser gets past. Try the link first, briefly
+                // answer Tributary with a page only the browser gets past. Try the link first, briefly
                 // so the browser's download isn't held up, and leave such downloads to the browser.
                 // A 404 or 410 for a download the browser is already getting: the file exists only
                 // in the browser (a page's service worker makes it, as wormhole.app does with the
                 // files it decrypts in the tab) or the link was good for one download. "Download
-                // with Prism" has no browser download to keep, so its dialog still explains it.
+                // with Tributary" has no browser download to keep, so its dialog still explains it.
                 let probed = self.try_link(&n, &settings).await;
                 let captured = s("source").as_deref() == Some("capture");
                 if let Some(Err(f)) = &probed
@@ -2140,7 +2142,7 @@ impl Core {
                 if self.excluded_site(&[Some(&page_url)]) {
                     return fail(
                         "excluded_site",
-                        "Prism is set to leave this site alone".into(),
+                        "Tributary is set to leave this site alone".into(),
                     );
                 }
                 // The extension sends the page's cookies + User-Agent: pass them on to the
@@ -2189,7 +2191,7 @@ impl Core {
                 if self.excluded_site(&[Some(&url), page.as_deref(), referer.as_deref()]) {
                     return fail(
                         "excluded_site",
-                        "Prism is set to leave this site alone".into(),
+                        "Tributary is set to leave this site alone".into(),
                     );
                 }
                 let locks = [Some(url.as_str()), page.as_deref(), referer.as_deref()]
@@ -2451,7 +2453,7 @@ impl Core {
 /// Sites where the in-page button asks the app for formats (yt-dlp) instead of only
 /// offering sniffed streams. The extension uses this list once connected (`capture_rules`), and
 /// ships the same one as its default (`DEFAULT_VIDEO_SITES`, kept equal by a test there).
-/// How long a browser download's link is tried before Prism takes it over: well inside the
+/// How long a browser download's link is tried before Tributary takes it over: well inside the
 /// extension's hand-off timeout (5 s), after which it would keep the download in the browser.
 const TRY_LINK_TIME: std::time::Duration = std::time::Duration::from_millis(2500);
 
@@ -2524,7 +2526,7 @@ pub(crate) fn not_a_single_video(url: &str) -> Option<&'static str> {
         // Also what a post without its own id gets (LinkedIn's newer pages name a post only in
         // its text block, so a post without text has none).
         return Some(
-            "Prism can't tell which LinkedIn post this video belongs to here. Open the post itself (··· › Copy link to post) and try there.",
+            "Tributary can't tell which LinkedIn post this video belongs to here. Open the post itself (··· › Copy link to post) and try there.",
         );
     }
     if site("instagram.com")
@@ -2560,7 +2562,7 @@ pub(crate) fn readable_probe_error(raw: &str) -> String {
         return "The site wants you to sign in to show this video. Sign in in your browser and try again.".into();
     }
     if m.contains("unsupported url") {
-        return "This page doesn't show a single video Prism can read. Point at the video in a post, or open the video's own page.".into();
+        return "This page doesn't show a single video Tributary can read. Point at the video in a post, or open the video's own page.".into();
     }
     let gone = [
         "private",
@@ -2575,7 +2577,7 @@ pub(crate) fn readable_probe_error(raw: &str) -> String {
         return "This video is private or not available.".into();
     }
     if m.contains("unable to extract") || m.contains("unable to download") {
-        return "Prism couldn't find the video on this page (the site may have changed; Prism updates its video tool by itself).".into();
+        return "Tributary couldn't find the video on this page (the site may have changed; Tributary updates its video tool by itself).".into();
     }
     let first = raw
         .split(['\n', ';'])
@@ -2587,7 +2589,7 @@ pub(crate) fn readable_probe_error(raw: &str) -> String {
         .trim()
         .trim_end_matches([',', '.', ' ']);
     let short: String = first.chars().take(160).collect();
-    format!("Prism couldn't read this page: {short}.")
+    format!("Tributary couldn't read this page: {short}.")
 }
 
 /// `a` is an older version than `b` (dotted numbers; anything unparsable compares as 0).
@@ -2607,7 +2609,7 @@ pub(crate) fn version_older(a: &str, b: &str) -> bool {
 }
 
 /// Sites that lock an account when its session shows up from another program at the same
-/// moment (GHSA-45cq: Instagram and JioHotstar locked a user's accounts after Prism's probes).
+/// moment (GHSA-45cq: Instagram and JioHotstar locked a user's accounts after Tributary's probes).
 /// The video button reads a page's qualities as soon as the pointer rests on a video, before any
 /// click; those probes reach these sites without the browser's cookies. A download the user
 /// starts still brings the session, as before.
@@ -2715,7 +2717,7 @@ fn rule_matches(
 }
 
 /// Where a new download goes: the first download rule it matches (#220) sets the category,
-/// folder and queue it has (one naming a category or queue that is gone leaves that to Prism),
+/// folder and queue it has (one naming a category or queue that is gone leaves that to Tributary),
 /// the rest comes from its category: `fallback` if given, else the file name's.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -3133,13 +3135,13 @@ mod probe_message_tests {
         let extract = "yt-dlp failed (exit code 1): [instagram:user] explore: Unable to extract data; please report this issue on https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using yt-dlp -U";
         let r = readable_probe_error(extract);
         assert!(
-            r.starts_with("Prism couldn't find the video") && !r.contains("report"),
+            r.starts_with("Tributary couldn't find the video") && !r.contains("report"),
             "{r}"
         );
         let other = "yt-dlp failed (exit code 1): HTTP Error 500: Internal Server Error; please report this issue on https://github.com/yt-dlp/yt-dlp";
         assert_eq!(
             readable_probe_error(other),
-            "Prism couldn't read this page: yt-dlp failed (exit code 1): HTTP Error 500: Internal Server Error."
+            "Tributary couldn't read this page: yt-dlp failed (exit code 1): HTTP Error 500: Internal Server Error."
         );
         let gone =
             "yt-dlp failed (exit code 1): [youtube] abc: Video unavailable. This video is private";
@@ -3148,8 +3150,8 @@ mod probe_message_tests {
             "This video is private or not available."
         );
         let busy = "yt-dlp failed (exit code 1): HTTP Error 503: Service Unavailable";
-        assert!(readable_probe_error(busy).starts_with("Prism couldn't read this page: "));
-        let cookies = "yt-dlp failed (exit code 1): Could not copy Chrome cookie database\n\nTip: Prism couldn't read the cookies of the browser chosen under Settings";
+        assert!(readable_probe_error(busy).starts_with("Tributary couldn't read this page: "));
+        let cookies = "yt-dlp failed (exit code 1): Could not copy Chrome cookie database\n\nTip: Tributary couldn't read the cookies of the browser chosen under Settings";
         assert!(readable_probe_error(cookies).contains("couldn't read the cookies"));
     }
 
@@ -3303,7 +3305,7 @@ mod file_name_tests {
                 },
                 CaptureSource::Browser,
             );
-            core.apply_probe(&info.id, probe(mime), &core.settings());
+            core.apply_probe(&info.id, probe(mime));
             core.confirm_capture(CaptureDecision {
                 id: info.id,
                 mode: StartMode::Later,
@@ -3364,7 +3366,7 @@ mod file_name_tests {
                 "downloads": {"secondaryAction": {"type": "queue", "queueId": id}},
             }))
             .unwrap();
-            let db = crate::db::Db::open(&tmp.path().join("data/prism.db")).unwrap();
+            let db = crate::db::Db::open(&tmp.path().join("data/tributary.db")).unwrap();
             let stored: Settings =
                 serde_json::from_str(&db.get_setting("settings").unwrap().unwrap()).unwrap();
             let crate::settings::SecondaryDownloadAction::Queue {
@@ -4255,7 +4257,7 @@ mod file_name_tests {
         let iso = core.item(&iso[0].id).unwrap();
         assert_eq!(iso.queue_id.as_deref(), Some("main"));
         assert_eq!(iso.status, Status::Idle);
-        // A category or queue that is gone is left to Prism.
+        // A category or queue that is gone is left to Tributary.
         let zip = core
             .add_items(
                 vec![NewItem {

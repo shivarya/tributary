@@ -464,7 +464,7 @@ impl Core {
     }
 
     /// "When everything is done" (#467): sleep, hibernate, shut down or exit once, after the
-    /// downloads that are running and waiting now. `None` turns it off. Never stored: Prism
+    /// downloads that are running and waiting now. `None` turns it off. Never stored: Tributary
     /// starts without it.
     pub fn set_when_done(&self, action: PostAction) {
         let action = match action {

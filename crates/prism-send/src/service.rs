@@ -1,4 +1,4 @@
-//! Prism Send as one service: it runs while the Prism Send window is open (start/stop), keeps
+//! Tributary Send as one service: it runs while the Tributary Send window is open (start/stop), keeps
 //! the devices it found, the transfers in both directions and their history, and reports
 //! everything as events.
 
@@ -23,7 +23,7 @@ use tokio_util::sync::CancellationToken;
 pub struct SendConfig {
     pub alias: String,
     pub port: u16,
-    /// Prism's data folder: the certificate and the history live in `<data>/send`.
+    /// Tributary's data folder: the certificate and the history live in `<data>/send`.
     pub data_dir: PathBuf,
     /// Where received files go.
     pub folder: PathBuf,
@@ -31,7 +31,7 @@ pub struct SendConfig {
     pub pin: Option<String>,
     /// Fingerprints whose files are accepted without asking.
     pub favourites: Vec<String>,
-    /// Several connections per file to another Prism.
+    /// Several connections per file to another Tributary.
     pub fast: bool,
     /// Tests: listen on 127.0.0.1 only and don't announce or scan.
     pub loopback: bool,
@@ -43,7 +43,7 @@ impl Default for SendConfig {
             alias: names::random_name().into(),
             port: DEFAULT_PORT,
             data_dir: std::env::temp_dir().join("prism-send"),
-            folder: std::env::temp_dir().join("Prism Send"),
+            folder: std::env::temp_dir().join("Tributary Send"),
             pin: None,
             favourites: Vec::new(),
             fast: true,
@@ -457,7 +457,7 @@ pub(crate) fn our_info(st: &State, announce: Option<bool>) -> DeviceInfo {
         announce,
         announcement: announce,
         prism: Some(PrismCaps {
-            version: PRISM_EXTENSION,
+            version: TRIBUTARY_EXTENSION,
             parts: true,
         }),
     }
@@ -671,7 +671,7 @@ impl SendService {
         if !cfg.loopback {
             tokio::spawn(crate::discovery::run(self.inner.clone(), cancel.clone()));
         }
-        tracing::info!("Prism Send listening on port {port}");
+        tracing::info!("Tributary Send listening on port {port}");
         self.inner.emit_status();
         self.inner.emit_devices();
         let h = self.inner.st.lock().history.clone();

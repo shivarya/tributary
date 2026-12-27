@@ -1,12 +1,12 @@
 {
   "extensionName": {
-    "message": "مدیر دانلود Prism"
+    "message": "مدیر دانلود Tributary"
   },
   "extensionDescription": {
-    "message": "دانلودها، ویدیوها و پیوندها را به مدیر دانلود Prism بسپارید."
+    "message": "دانلودها، ویدیوها و پیوندها را به مدیر دانلود Tributary بسپارید."
   },
   "extensionOptions": {
-    "message": "Prism — گزینه‌های افزونه"
+    "message": "Tributary — گزینه‌های افزونه"
   },
   "downloadManager": {
     "message": "مدیر دانلود"
@@ -24,13 +24,13 @@
     "message": "یکپارچگی با مرورگر نصب نشده است"
   },
   "prismUnreachable": {
-    "message": "دسترسی به Prism ممکن نیست"
+    "message": "دسترسی به Tributary ممکن نیست"
   },
   "repairHint": {
-    "message": "راه‌حل: Prism › تنظیمات › یکپارچگی با مرورگر را باز کنید و «تعمیر» را بزنید."
+    "message": "راه‌حل: Tributary › تنظیمات › یکپارچگی با مرورگر را باز کنید و «تعمیر» را بزنید."
   },
   "startOrRepairHint": {
-    "message": "Prism را اجرا کنید، یا Prism › تنظیمات › یکپارچگی با مرورگر › تعمیر را باز کنید. تا آن موقع دانلودها در مرورگر می‌مانند."
+    "message": "Tributary را اجرا کنید، یا Tributary › تنظیمات › یکپارچگی با مرورگر › تعمیر را باز کنید. تا آن موقع دانلودها در مرورگر می‌مانند."
   },
   "details": {
     "message": "جزئیات: $value1$",
@@ -41,7 +41,7 @@
     }
   },
   "startPrism": {
-    "message": "اجرای Prism"
+    "message": "اجرای Tributary"
   },
   "retry": {
     "message": "تلاش مجدد"
@@ -56,7 +56,7 @@
     "message": "متوقف — مرورگر خودش فایل‌ها را دانلود می‌کند"
   },
   "matchingOpenInPrism": {
-    "message": "فایل‌های مطابق در Prism باز می‌شوند"
+    "message": "فایل‌های مطابق در Tributary باز می‌شوند"
   },
   "pauseCapture": {
     "message": "توقف دریافت"
@@ -83,19 +83,19 @@
     "message": "همه ویدیوها"
   },
   "openPrism": {
-    "message": "باز کردن Prism"
+    "message": "باز کردن Tributary"
   },
   "options": {
     "message": "گزینه‌ها"
   },
   "sentToPrism": {
-    "message": "به Prism ارسال شد"
+    "message": "به Tributary ارسال شد"
   },
   "sentOne": {
-    "message": "1 مورد به Prism ارسال شد"
+    "message": "1 مورد به Tributary ارسال شد"
   },
   "sentMany": {
-    "message": "$value1$ مورد به Prism ارسال شد",
+    "message": "$value1$ مورد به Tributary ارسال شد",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -109,25 +109,25 @@
     "message": "مشکلی پیش آمد"
   },
   "extensionRestarting": {
-    "message": "افزونه Prism در حال راه‌اندازی مجدد است — دوباره تلاش کنید"
+    "message": "افزونه Tributary در حال راه‌اندازی مجدد است — دوباره تلاش کنید"
   },
   "browserIntegration": {
-    "message": "یکپارچگی Prism با مرورگر"
+    "message": "یکپارچگی Tributary با مرورگر"
   },
   "settingsFollowApp": {
-    "message": "تنظیمات از برنامه Prism پیروی می‌کنند."
+    "message": "تنظیمات از برنامه Tributary پیروی می‌کنند."
   },
   "syncFromPrism": {
-    "message": "همگام‌سازی با Prism"
+    "message": "همگام‌سازی با Tributary"
   },
   "captureCookies": {
-    "message": "اشتراک کوکی‌های سایت با Prism"
+    "message": "اشتراک کوکی‌های سایت با Tributary"
   },
   "captureCookiesHint": {
     "message": "ارسال کوکی‌های نشست برای دانلودهای خودکار، تغییر مسیر، اقدامات دستی و منوی ویدیو را مجاز می‌کند. برخی دانلودها نیاز به ورود دارند."
   },
   "captureHint": {
-    "message": "دانلودهای مطابق مرورگر را به Prism بسپارید."
+    "message": "دانلودهای مطابق مرورگر را به Tributary بسپارید."
   },
   "showVideoButton": {
     "message": "نمایش دکمه «دانلود» روی ویدیوها"
@@ -139,13 +139,13 @@
     "message": "دکمه کوچک"
   },
   "smallButtonHint": {
-    "message": "فقط یک نماد گرد Prism، تا بخش کمتری از ویدیو پوشیده شود."
+    "message": "فقط یک نماد گرد Tributary، تا بخش کمتری از ویدیو پوشیده شود."
   },
   "movableButton": {
     "message": "اجازهٔ جابه‌جا کردن دکمهٔ ویدیو"
   },
   "movableButtonHint": {
-    "message": "دکمه را به جایی بکشید که روی دکمه‌های خود پخش‌کننده نیفتد. Prism جای آن را برای هر سایت به خاطر می‌سپارد."
+    "message": "دکمه را به جایی بکشید که روی دکمه‌های خود پخش‌کننده نیفتد. Tributary جای آن را برای هر سایت به خاطر می‌سپارد."
   },
   "savedPositions": {
     "message": "جای ذخیره‌شدهٔ دکمه"
@@ -169,7 +169,7 @@
     "message": "دریافت فقط با کلید"
   },
   "holdToCaptureHint": {
-    "message": "مرورگر مثل همیشه دانلود می‌کند؛ هنگام کلیک روی پیوند کلید را نگه دارید تا به Prism فرستاده شود. به کلیدی غیر از «هیچ‌کدام» در بالا نیاز دارد."
+    "message": "مرورگر مثل همیشه دانلود می‌کند؛ هنگام کلیک روی پیوند کلید را نگه دارید تا به Tributary فرستاده شود. به کلیدی غیر از «هیچ‌کدام» در بالا نیاز دارد."
   },
   "none": {
     "message": "هیچ‌کدام"
@@ -226,7 +226,7 @@
     }
   },
   "videoSites": {
-    "message": "سایت‌هایی که Prism بررسی می‌کند (انتخاب کیفیت)"
+    "message": "سایت‌هایی که Tributary بررسی می‌کند (انتخاب کیفیت)"
   },
   "videoSitesHint": {
     "message": "در این سایت‌ها دکمه ویدیو، قالب‌های موجود را از برنامه می‌پرسد."
@@ -238,7 +238,7 @@
     "message": "ذخیره"
   },
   "localOverridesApp": {
-    "message": "تنظیمات از برنامه Prism پیروی می‌کنند$value1$. ذخیره در اینجا، آن‌ها را فقط برای همین افزونه تغییر می‌دهد.",
+    "message": "تنظیمات از برنامه Tributary پیروی می‌کنند$value1$. ذخیره در اینجا، آن‌ها را فقط برای همین افزونه تغییر می‌دهد.",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -246,7 +246,7 @@
     }
   },
   "usingLocalSettings": {
-    "message": "از تنظیمات محلی استفاده می‌شود. «همگام‌سازی با Prism» به تنظیمات برنامه برمی‌گردد."
+    "message": "از تنظیمات محلی استفاده می‌شود. «همگام‌سازی با Tributary» به تنظیمات برنامه برمی‌گردد."
   },
   "saved": {
     "message": "ذخیره شد."
@@ -258,13 +258,13 @@
     "message": "پیش‌فرض‌ها بازگردانده شدند — برای نگه داشتن، «ذخیره» را بزنید."
   },
   "askingPrism": {
-    "message": "در حال پرسیدن از Prism…"
+    "message": "در حال پرسیدن از Tributary…"
   },
   "settingsSynced": {
-    "message": "تنظیمات از Prism همگام شد."
+    "message": "تنظیمات از Tributary همگام شد."
   },
   "syncFailed": {
-    "message": "دسترسی به Prism ممکن نشد: $value1$. آیا برنامه در حال اجراست؟",
+    "message": "دسترسی به Tributary ممکن نشد: $value1$. آیا برنامه در حال اجراست؟",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -275,28 +275,28 @@
     "message": "بدون پاسخ"
   },
   "downloadWithPrism": {
-    "message": "دانلود با Prism"
+    "message": "دانلود با Tributary"
   },
   "downloadSelectionWithPrism": {
-    "message": "دانلود پیوندهای انتخاب‌شده با Prism"
+    "message": "دانلود پیوندهای انتخاب‌شده با Tributary"
   },
   "downloadAllLinksWithPrism": {
-    "message": "دانلود همه پیوندها با Prism"
+    "message": "دانلود همه پیوندها با Tributary"
   },
   "downloadAllImagesWithPrism": {
-    "message": "دانلود همه تصاویر با Prism"
+    "message": "دانلود همه تصاویر با Tributary"
   },
   "downloadAllVideosWithPrism": {
-    "message": "دانلود همه ویدیوها با Prism"
+    "message": "دانلود همه ویدیوها با Tributary"
   },
   "downloadThisVideo": {
-    "message": "دانلود این ویدیو با Prism"
+    "message": "دانلود این ویدیو با Tributary"
   },
   "hidePrismForVideo": {
-    "message": "پنهان کردن Prism برای این ویدیو"
+    "message": "پنهان کردن Tributary برای این ویدیو"
   },
   "hidePrismUntilReload": {
-    "message": "پنهان کردن Prism برای این ویدیو تا بارگذاری مجدد صفحه"
+    "message": "پنهان کردن Tributary برای این ویدیو تا بارگذاری مجدد صفحه"
   },
   "findingQualities": {
     "message": "در حال یافتن کیفیت‌ها…"
@@ -311,7 +311,7 @@
     "message": "شناسایی‌شده"
   },
   "overlayRestarting": {
-    "message": "افزونه Prism در حال راه‌اندازی مجدد است — چند لحظه بعد دوباره تلاش کنید."
+    "message": "افزونه Tributary در حال راه‌اندازی مجدد است — چند لحظه بعد دوباره تلاش کنید."
   },
   "thisVideo": {
     "message": "این ویدیو"
@@ -341,13 +341,13 @@
     "message": "در حال ارسال…"
   },
   "prismUnavailable": {
-    "message": "Prism در دسترس نیست"
+    "message": "Tributary در دسترس نیست"
   },
   "failed": {
     "message": "ناموفق"
   },
   "couldNotReachPrism": {
-    "message": "دسترسی به Prism ممکن نشد"
+    "message": "دسترسی به Tributary ممکن نشد"
   },
   "badgeUnreachable": {
     "message": "در دسترس نیست"
@@ -364,31 +364,31 @@
     }
   },
   "videoIntegrationMissing": {
-    "message": "یکپارچگی با مرورگر نصب نشده است — Prism › تنظیمات › یکپارچگی با مرورگر را باز کنید."
+    "message": "یکپارچگی با مرورگر نصب نشده است — Tributary › تنظیمات › یکپارچگی با مرورگر را باز کنید."
   },
   "videoPrismNotRunning": {
-    "message": "Prism در حال اجرا نیست — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
+    "message": "Tributary در حال اجرا نیست — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
   },
   "videoProbeTimeout": {
-    "message": "خواندن این صفحه برای Prism بیش از حد طول کشید — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
+    "message": "خواندن این صفحه برای Tributary بیش از حد طول کشید — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
   },
   "videoCookiesFailed": {
-    "message": "Prism نتوانست کوکی‌های مرورگر شما را بخواند (تنظیمات › ویدیو و استریم › کوکی‌ها از مرورگر) — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
+    "message": "Tributary نتوانست کوکی‌های مرورگر شما را بخواند (تنظیمات › ویدیو و استریم › کوکی‌ها از مرورگر) — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند."
   },
   "videoLoginRequired": {
     "message": "این ویدیو نیاز دارد وارد حساب شده باشید: در همین مرورگر وارد سایت شوید و دوباره تلاش کنید."
   },
   "videoFormatsFailed": {
-    "message": "Prism نتوانست قالب‌های این ویدیو را بگیرد — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند (ممکن است بعضی فقط ویدیو یا فقط صدا باشند)."
+    "message": "Tributary نتوانست قالب‌های این ویدیو را بگیرد — استریم‌های یافت‌شده در این صفحه نمایش داده می‌شوند (ممکن است بعضی فقط ویدیو یا فقط صدا باشند)."
   },
   "videoSiteExcluded": {
-    "message": "Prism در این سایت خاموش است (هرگز در این سایت‌ها دریافت نشود)."
+    "message": "Tributary در این سایت خاموش است (هرگز در این سایت‌ها دریافت نشود)."
   },
   "videoNoFormats": {
-    "message": "Prism در این صفحه قالب قابل دانلودی پیدا نکرد."
+    "message": "Tributary در این صفحه قالب قابل دانلودی پیدا نکرد."
   },
   "videoDeclined": {
-    "message": "Prism ویدیو را نپذیرفت"
+    "message": "Tributary ویدیو را نپذیرفت"
   },
   "mediaGone": {
     "message": "مورد رسانه‌ای دیگر وجود ندارد (صفحه تغییر کرده؟)"

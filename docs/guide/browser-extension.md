@@ -1,103 +1,75 @@
-# Installing the Prism browser extension
+# Installing the Tributary browser extension
 
-The extension is what makes Prism feel like magic in the browser:
+The extension is what makes Tributary feel like magic in the browser:
 
-* clicking a download link opens Prism's **Download File** window instead of the browser's
+* clicking a download link opens Tributary's **Download File** window instead of the browser's
   download bar (hold **Alt** while clicking to let the browser handle it),
 * a **Download video** button appears over video players — choose **MP4 + quality** or
   **MP3**,
-* right-click menu: *Download with Prism*, *Download all links / images / videos*,
+* right-click menu: *Download with Tributary*, *Download all links / images / videos*,
 * the toolbar popup lists every video and audio stream found on the page, one row per stream
   with its qualities to pick from; it follows the page as you move around a site, and **Clear**
   empties it.
 
-> The Prism **app must be installed first** — the extension talks to it through a small
-> helper that the installer registers. Prism → **Settings → Browser integration** shows the
+> The Tributary **app must be installed first** — the extension talks to it through a small
+> helper that the installer registers. Tributary → **Settings → Browser integration** shows the
 > status of every browser and repairs it with one click.
 
-> **Easiest way:** Prism guides you through this on first start, and any time from
-> **Settings → Browser integration**: it opens the store page in the browser you pick and
-> turns green when the extension connects.
+> **Easiest way:** Tributary guides you through this on first start, and any time from
+> **Settings → Browser integration**. It turns green when the extension connects.
 
-## Chrome, Edge, Brave, Opera, Vivaldi, Helium (Chrome Web Store)
+Tributary's extension isn't in the browsers' stores, so it is added by hand.
 
-**[Prism Download Manager in the Chrome Web Store](https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl)**
+## Chrome, Edge, Brave, Opera, Vivaldi, Helium
 
-1. Open the link above in your browser.
-2. Click **Add to Chrome** (Brave: *Add to Brave*, Opera: *Add to Opera*), then **Add
-   extension**.
-3. Pin the Prism icon: click the puzzle icon in the toolbar → pin **Prism**.
-4. Click the Prism icon — it should say **Connected**.
+1. Open the browser's extensions page: `chrome://extensions` (`edge://extensions`,
+   `brave://extensions`, …).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and pick the folder that Tributary → **Settings → Browser
+   integration** shows. Tributary keeps the files in it up to date.
+4. Pin the Tributary icon: click the puzzle icon in the toolbar → pin **Tributary**. Click it: it
+   should say **Connected**.
 
-The store keeps the extension up to date by itself.
-
-* **Edge:** the first time, Edge asks to *Allow extensions from other stores* at the top of
-  the page — click **Allow**, then **Add to Chrome**.
-* **Opera:** Opera first offers its free *Install Chrome Extensions* add-on — add it, then come
-  back to the store page.
-
-### Added Prism by hand before?
-
-Versions before 1.1.0 loaded the extension with *Developer mode → Load unpacked*. That copy
-doesn't update by itself, and the browser won't add the store version while it's installed:
-open `chrome://extensions` (`edge://extensions`, `brave://extensions`, …), click **Remove**
-under Prism, then add it from the store. Prism keeps working with both, so nothing else
-changes.
+After a Tributary update, click ↻ next to Tributary on the extensions page. Without the app's
+folder, unzip `tributary-chromium.zip` from the
+[latest release](https://github.com/shivarya/tributary/releases/latest) into a folder that stays.
 
 ## Firefox, Zen and Waterfox
 
-Open [Prism in Firefox Add-ons](https://addons.mozilla.org/firefox/addon/prism-download-manager/)
-and click **Add to Firefox** (Firefox 140 or later). Zen and Waterfox are built on Firefox: the
-same page works there, and the add-on updates itself.
-
-### Prefer to add it by hand?
-
-Firefox keeps an extension added by hand only until it restarts, unless it is a Developer
+Firefox 140 or later. Firefox keeps an extension added by hand only until it restarts, unless it is a Developer
 Edition, Nightly or ESR:
 
 * **Try it now (until restart):** open **`about:debugging#/runtime/this-firefox`** →
-  **Load Temporary Add-on…** → pick `manifest.json` inside the **`firefox`** folder. Prism →
-  Settings → Browser integration shows the folder (it's also in `prism-firefox.zip` on the
-  [latest release](https://github.com/FortoGraphy/prism-download-manager/releases/latest)).
+  **Load Temporary Add-on…** → pick `manifest.json` inside the **`firefox`** folder. Tributary →
+  Settings → Browser integration shows the folder (it's also in `tributary-firefox.zip` on the
+  [latest release](https://github.com/shivarya/tributary/releases/latest)).
 * **Permanent (Firefox Developer Edition / Nightly / ESR):** open `about:config`, set
   `xpinstall.signatures.required` to `false`, then open `about:addons` → gear icon →
-  **Install Add-on From File…** → pick `prism-firefox.zip`.
+  **Install Add-on From File…** → pick `tributary-firefox.zip`.
 
 ## Already using IDM or another download manager?
 
 Their browser extensions compete for the same downloads. Disable (or remove) the
 *IDM Integration Module* or similar extensions in `chrome://extensions`, otherwise they may
-grab downloads before Prism sees them.
+grab downloads before Tributary sees them.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| Popup says **Not connected** / *Prism isn't reachable* | Start Prism (it lives in the tray), then click **Retry** in the popup. Still failing → Prism → Settings → Browser integration → **Repair**, then restart the browser. |
-| *Failed to start native messaging host* (Windows) while Prism runs and Browser integration is green | The browser couldn't start Prism's helper. Update Prism: since 1.2.6 the helper no longer needs the Visual C++ Redistributable. Still failing → Windows lacks the `ComSpec` variable, which Chrome needs to start any helper: run `setx ComSpec "%SystemRoot%\system32\cmd.exe"` in a terminal, then quit the browser completely and start it again. Chrome started with `--enable-logging --v=1` writes the reason to its log (search for `launch_context_win`). |
+| Popup says **Not connected** / *Tributary isn't reachable* | Start Tributary (it lives in the tray), then click **Retry** in the popup. Still failing → Tributary → Settings → Browser integration → **Repair**, then restart the browser. |
+| *Failed to start native messaging host* (Windows) while Tributary runs and Browser integration is green | The browser couldn't start Tributary's helper. Update Tributary: since 1.2.6 the helper no longer needs the Visual C++ Redistributable. Still failing → Windows lacks the `ComSpec` variable, which Chrome needs to start any helper: run `setx ComSpec "%SystemRoot%\system32\cmd.exe"` in a terminal, then quit the browser completely and start it again. Chrome started with `--enable-logging --v=1` writes the reason to its log (search for `launch_context_win`). |
 | Downloads still go to the browser | Make sure *Capture downloads* is on in the popup; check the file type is in Settings → File types (e.g. images are not captured by default); `blob:` downloads (some web apps) can't be handed over. |
 | No **Download video** button | Hover the video; check *Show video button* in the extension options; reload the page after installing. |
-| The store says Prism is already added, but it's the old copy | Remove the copy you added by hand (see *Added Prism by hand before?*), then add it from the store. |
-| "Extension ID" mismatch in Browser integration | You loaded a modified copy — use the store version; its ID is `mmcdeiglkbfbicdjboocmhehodogilfl`. |
+| "Extension ID" mismatch in Browser integration | You loaded a modified copy. Load the folder Tributary shows; its ID is `aaofnbphacmpkokjnmdmkodggbgnibnp`. |
 | Linux Flatpak/Snap browsers | Flatpak browsers can't run native helpers (browser limitation). Snap Firefox asks for permission once. Use a deb/rpm browser for full integration. |
-
-## Adding it by hand instead
-
-Rather not use the store? Download `prism-chromium.zip` from the
-[latest release](https://github.com/FortoGraphy/prism-download-manager/releases/latest) (or
-build it with `npm run build --prefix extension`), unzip it into a folder that stays, then on
-the browser's extensions page turn on **Developer mode** → **Load unpacked** → that folder.
-Prism → Settings → Browser integration → *Add it by hand instead* walks you through it with
-the folder Prism keeps up to date. A copy added by hand doesn't update by itself (click ↻ next
-to Prism after a Prism update), and it has the same ID as the store version, so only one of
-them can be installed at a time.
 
 ## Privacy
 
 The extension passes download addresses, page information and the browser user agent
-to the local Prism app through native messaging. Addresses may contain private tokens.
+to the local Tributary app through native messaging. Addresses may contain private tokens.
 
-**Share site cookies with Prism** is off by default, including after an upgrade.
+**Share site cookies with Tributary** is off by default, including after an upgrade.
 To use it, open the extension options, enable the switch and save. This allows session
 cookies for automatic captures, redirects, manual downloads and video menus. Some
 downloads that require sign-in may fail without it. Turn it off and save to stop sharing

@@ -5,7 +5,7 @@ import { api } from './api';
 import { STATE_KEY } from './settings';
 
 /**
- * Texts of the extension's own pages and menus. They follow the language chosen in the Prism app
+ * Texts of the extension's own pages and menus. They follow the language chosen in the Tributary app
  * (the app sends it in its `hello` reply, see `applyAppSettings`), not the browser's: with the app
  * in Persian the extension speaks Persian even in an English browser. While the app has not told
  * (never connected, an older app) or follows the system, the browser's language is used.

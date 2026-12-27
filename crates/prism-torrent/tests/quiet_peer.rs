@@ -1,12 +1,12 @@
-//! A peer that chokes Prism and has nothing to say for a while stays connected.
+//! A peer that chokes Tributary and has nothing to say for a while stays connected.
 //!
 //! Seeders in a busy swarm unchoke only a few peers at a time; the others hear nothing from
-//! them until their turn, apart from a keep-alive every two minutes (BEP 3). Prism dropped
+//! them until their turn, apart from a keep-alive every two minutes (BEP 3). Tributary dropped
 //! such a peer after 10 seconds of silence and waited ever longer before calling it again,
 //! so a torrent with few peers stopped after a minute or two until it was paused and resumed.
 //!
-//! The test plays a seeder that has every piece, keeps Prism choked and stays silent, and
-//! checks that Prism doesn't hang up on it.
+//! The test plays a seeder that has every piece, keeps Tributary choked and stays silent, and
+//! checks that Tributary doesn't hang up on it.
 
 use prism_torrent::{TorrentEngine, TorrentSource};
 use sha1::{Digest, Sha1};
@@ -15,7 +15,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
 const PIECE: usize = 16 * 1024;
-/// Longer than the 10 s after which Prism used to hang up.
+/// Longer than the 10 s after which Tributary used to hang up.
 const SILENCE: Duration = Duration::from_secs(14);
 
 fn bstr(out: &mut Vec<u8>, s: &[u8]) {
@@ -75,7 +75,7 @@ async fn a_peer_that_chokes_and_stays_silent_is_kept() {
         bitfield.push(5);
         bitfield.extend_from_slice(&bits);
         sock.write_all(&bitfield).await.unwrap();
-        // Read what Prism sends (interested, keep-alives) without answering, until it hangs
+        // Read what Tributary sends (interested, keep-alives) without answering, until it hangs
         // up or the silence is over.
         let started = Instant::now();
         let mut buf = [0u8; 1024];
@@ -109,11 +109,11 @@ async fn a_peer_that_chokes_and_stays_silent_is_kept() {
 
     let hung_up = tokio::time::timeout(SILENCE + Duration::from_secs(30), seeder)
         .await
-        .expect("Prism never connected to the seeder")
+        .expect("Tributary never connected to the seeder")
         .unwrap();
     engine.shutdown().await;
     if let Some(after) = hung_up {
-        panic!("Prism hung up on a quiet, choking seeder after {after:.1?}");
+        panic!("Tributary hung up on a quiet, choking seeder after {after:.1?}");
     }
 }
 
@@ -135,7 +135,7 @@ async fn restart_connects_to_the_peers_again() {
                 if sock.read_exact(&mut theirs).await.is_ok() {
                     let _ = calls_tx.send(theirs[28..48] == hash);
                 }
-                // Hang up at once: an error for Prism, which then waits before calling again.
+                // Hang up at once: an error for Tributary, which then waits before calling again.
             });
         }
     });

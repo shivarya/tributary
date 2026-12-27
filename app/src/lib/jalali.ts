@@ -193,7 +193,7 @@ export function toIsoDate(gy: number, gm: number, gd: number): string {
   return `${String(gy).padStart(4, "0")}-${pad2(gm)}-${pad2(gd)}`;
 }
 
-/** Formats a Jalali date as numeric `YYYY/MM/DD` (Western digits, matching the rest of Prism's UI). */
+/** Formats a Jalali date as numeric `YYYY/MM/DD` (Western digits, matching the rest of Tributary's UI). */
 export function formatJalaliNumeric(j: JalaliDate): string {
   return `${String(j.jy).padStart(4, "0")}/${pad2(j.jm)}/${pad2(j.jd)}`;
 }

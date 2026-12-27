@@ -506,7 +506,7 @@ async fn sponsorblock_api_reachable() {
 }
 
 /// LinkedIn feed post as the browser extension sends it: the post's permalink plus the
-/// signed-in session's cookies (Prism leaves those out for LinkedIn posts, see `probe.rs`).
+/// signed-in session's cookies (Tributary leaves those out for LinkedIn posts, see `probe.rs`).
 #[tokio::test]
 #[ignore]
 async fn linkedin_post_permalink_with_session_cookies() {

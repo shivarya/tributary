@@ -66,7 +66,7 @@ pub(crate) fn has_encoder(list: &str, name: &str) -> bool {
 }
 
 /// Whether an ffmpeg with these encoders can make `target`. A system ffmpeg can be built without
-/// some (Homebrew's has no libwebp or libvorbis); Prism's own builds have them all. OGG always
+/// some (Homebrew's has no libwebp or libvorbis); Tributary's own builds have them all. OGG always
 /// works: ffmpeg's own Vorbis encoder stands in for libvorbis.
 pub fn can_make(target: Target, encoders: &str) -> bool {
     let need: &[&str] = match target {
@@ -444,7 +444,18 @@ pub(crate) async fn decode_tiles(
 
 /// Remove a temp output (and ignore it being gone already).
 pub(crate) async fn discard(path: &Path) {
-    let _ = tokio::fs::remove_file(path).await;
+    // Windows keeps the file of a program that was just stopped in use for a moment.
+    for _ in 0..40 {
+        match tokio::fs::remove_file(path).await {
+            Err(e)
+                if e.kind() == std::io::ErrorKind::PermissionDenied
+                    || e.raw_os_error() == Some(32) =>
+            {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
+            _ => return,
+        }
+    }
 }
 
 /// The error a run produced, unless the user stopped it.

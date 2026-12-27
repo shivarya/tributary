@@ -110,7 +110,7 @@ impl Db {
                 COMMIT;",
             )?;
         }
-        // 2: "Keep in list" (#217). Checked by name, not by version: an older Prism run in between
+        // 2: "Keep in list" (#217). Checked by name, not by version: an older Tributary run in between
         // writes version 1 back but keeps the column.
         let has_pinned = conn
             .prepare("SELECT 1 FROM pragma_table_info('downloads') WHERE name = 'pinned'")?
@@ -597,10 +597,10 @@ mod tests {
 
     #[test]
     fn a_database_from_before_keep_in_list_opens_and_keeps_it() {
-        // #217 added a column. A database written by an older Prism (schema 1, no column) gets
-        // it; one where an older Prism ran again in between (column there, version 1) keeps it.
+        // #217 added a column. A database written by an older Tributary (schema 1, no column) gets
+        // it; one where an older Tributary ran again in between (column there, version 1) keeps it.
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("prism.db");
+        let path = dir.path().join("tributary.db");
         {
             let db = Db::open(&path).unwrap();
             let conn = db.conn.lock();
@@ -636,7 +636,7 @@ mod tests {
     #[test]
     fn settings_can_be_read_before_the_core_starts() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("prism.db");
+        let path = dir.path().join("tributary.db");
         // No database yet: nothing, and nothing is created.
         assert!(super::saved_settings(&path).is_none());
         assert!(!path.exists());
@@ -663,7 +663,7 @@ mod tests {
     fn statistics_count_finished_downloads_and_keep_them() {
         // A database from before the statistics starts them with the finished downloads it has.
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("prism.db");
+        let path = dir.path().join("tributary.db");
         let finished = |id: &str, url: &str, size: u64, category: &str| DownloadItem {
             id: id.into(),
             url: url.into(),

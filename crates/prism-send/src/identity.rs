@@ -1,4 +1,4 @@
-//! This device's HTTPS certificate. It is self-signed and kept in Prism's data folder, so the
+//! This device's HTTPS certificate. It is self-signed and kept in Tributary's data folder, so the
 //! fingerprint other devices know us by (SHA-256 of the certificate) stays the same.
 
 use anyhow::{Context, Result};
@@ -39,10 +39,10 @@ impl Identity {
         params.distinguished_name = rcgen::DistinguishedName::new();
         params
             .distinguished_name
-            .push(rcgen::DnType::CommonName, "Prism Send");
+            .push(rcgen::DnType::CommonName, "Tributary Send");
         params
             .distinguished_name
-            .push(rcgen::DnType::OrganizationName, "Prism");
+            .push(rcgen::DnType::OrganizationName, "Tributary");
         params.not_before = rcgen::date_time_ymd(2025, 1, 1);
         params.not_after = rcgen::date_time_ymd(2055, 1, 1);
         let cert = params

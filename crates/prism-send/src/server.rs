@@ -102,6 +102,12 @@ pub(crate) fn tls_acceptor(id: &Identity) -> anyhow::Result<TlsAcceptor> {
     Ok(TlsAcceptor::from(Arc::new(cfg)))
 }
 
+/// A device sending as fast as it can uses about a dozen connections.
+const MAX_CONNECTIONS_PER_DEVICE: usize = 48;
+const MAX_CONNECTIONS: usize = 256;
+/// How long a connection may take to say what it wants (also how long an idle one is kept).
+const HEADER_TIMEOUT: Duration = Duration::from_secs(30);
+
 /// Serves connections until `cancel`; then every open connection is dropped.
 pub(crate) async fn serve(
     listener: TcpListener,
@@ -110,6 +116,7 @@ pub(crate) async fn serve(
     cancel: CancellationToken,
 ) {
     let mut conns = tokio::task::JoinSet::new();
+    let slots = Arc::new(Slots::default());
     loop {
         let (tcp, peer) = tokio::select! {
             _ = cancel.cancelled() => break,
@@ -123,10 +130,15 @@ pub(crate) async fn serve(
             },
             Some(_) = conns.join_next(), if !conns.is_empty() => continue,
         };
+        let Some(slot) = slots.take(canonical(peer.ip())) else {
+            tracing::debug!("send: too many connections from {}", peer.ip());
+            continue;
+        };
         let _ = tcp.set_nodelay(true);
         let tls = tls.clone();
         let router = router.clone();
         conns.spawn(async move {
+            let _slot = slot;
             let stream = match tokio::time::timeout(Duration::from_secs(10), tls.accept(tcp)).await
             {
                 Ok(Ok(s)) => s,
@@ -146,6 +158,8 @@ pub(crate) async fn serve(
             let io = hyper_util::rt::TokioIo::new(stream);
             if let Err(e) = hyper::server::conn::http1::Builder::new()
                 .keep_alive(true)
+                .timer(hyper_util::rt::TokioTimer::new())
+                .header_read_timeout(HEADER_TIMEOUT)
                 .serve_connection(io, svc)
                 .await
             {
@@ -154,6 +168,45 @@ pub(crate) async fn serve(
         });
     }
     conns.abort_all();
+}
+
+/// The sizes together. They are the other device's word, so they may add up to more than fits.
+pub(crate) fn total_size(sizes: impl Iterator<Item = u64>) -> u64 {
+    sizes.fold(0, u64::saturating_add)
+}
+
+/// Open connections per address, so one device can't use them all up.
+#[derive(Default)]
+struct Slots(parking_lot::Mutex<HashMap<IpAddr, usize>>);
+
+impl Slots {
+    /// A place for one more connection from `ip`, given back when dropped.
+    fn take(self: &Arc<Self>, ip: IpAddr) -> Option<Slot> {
+        let mut open = self.0.lock();
+        if open.values().sum::<usize>() >= MAX_CONNECTIONS {
+            return None;
+        }
+        let n = open.entry(ip).or_insert(0);
+        if *n >= MAX_CONNECTIONS_PER_DEVICE {
+            return None;
+        }
+        *n += 1;
+        Some(Slot(self.clone(), ip))
+    }
+}
+
+struct Slot(Arc<Slots>, IpAddr);
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        let mut open = self.0.0.lock();
+        if let Some(n) = open.get_mut(&self.1) {
+            *n -= 1;
+            if *n == 0 {
+                open.remove(&self.1);
+            }
+        }
+    }
 }
 
 /// IPv4 addresses seen as `::ffff:a.b.c.d` become plain `a.b.c.d`.
@@ -314,7 +367,7 @@ async fn prepare_upload(
         }
         let (tx, rx) = tokio::sync::oneshot::channel();
         let id = uuid::Uuid::new_v4().to_string();
-        let total: u64 = req.files.values().map(|f| f.size).sum();
+        let total = total_size(req.files.values().map(|f| f.size));
         let enough = fsutil::free_space(&folder).is_none_or(|free| free >= total);
         let auto = verified && dev.favourite && enough;
         let cancel = CancellationToken::new();
@@ -400,7 +453,7 @@ async fn prepare_upload(
         .filter(|(_, f)| f.token.is_some())
         .map(|(k, f)| (k.clone(), f.received.clone()))
         .collect();
-    let total = files.iter().map(|f| f.size).sum();
+    let total = total_size(files.iter().map(|f| f.size));
     let count = files.len();
     files.truncate(300);
     let info = TransferInfo {
@@ -622,7 +675,7 @@ async fn upload(
     }
 }
 
-/// Part of a file (Prism to Prism: several connections per file).
+/// Part of a file (Tributary to Tributary: several connections per file).
 async fn upload_part(
     State(svc): State<Svc>,
     Extension(conn): Extension<Conn>,
@@ -636,7 +689,7 @@ async fn upload_part(
         Ok(t) => t,
         Err(r) => return r,
     };
-    // Parts come from a Prism sending over several connections: this side says so too.
+    // Parts come from a Tributary sending over several connections: this side says so too.
     if let Some(tr) = svc.st.lock().transfers.get_mut(&t.session) {
         tr.info.fast = true;
     }
@@ -906,4 +959,29 @@ async fn cancel(
         }
     }
     StatusCode::OK.into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sizes_that_do_not_fit_are_capped() {
+        assert_eq!(total_size([1, 2, 3].into_iter()), 6);
+        assert_eq!(total_size([u64::MAX, 1].into_iter()), u64::MAX);
+    }
+
+    #[test]
+    fn one_device_cannot_take_every_connection() {
+        let slots = Arc::new(Slots::default());
+        let a: IpAddr = "192.168.1.2".parse().unwrap();
+        let b: IpAddr = "192.168.1.3".parse().unwrap();
+        let mut held: Vec<Slot> = std::iter::from_fn(|| slots.take(a)).collect();
+        assert_eq!(held.len(), MAX_CONNECTIONS_PER_DEVICE);
+        assert!(slots.take(b).is_some());
+        held.pop();
+        assert!(slots.take(a).is_some());
+        drop(held);
+        assert!(slots.0.lock().is_empty());
+    }
 }

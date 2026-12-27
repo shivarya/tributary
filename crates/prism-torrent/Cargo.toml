@@ -4,12 +4,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "BitTorrent / magnet support for Prism (librqbit wrapper)."
+description = "BitTorrent / magnet support for Tributary (librqbit wrapper)."
 
 [dependencies]
 librqbit = { version = "9", default-features = false, features = ["rust-tls"] }
 librqbit-bencode = "9"
 librqbit-peer-protocol = "9"
+librqbit-tracker-comms = "9"
 reqwest = { workspace = true }
 sha1 = { workspace = true }
 tokio = { workspace = true }

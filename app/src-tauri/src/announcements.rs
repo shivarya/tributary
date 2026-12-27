@@ -1,4 +1,4 @@
-//! Announcements from Prism's authors (`prism_core::announcements`): asked for 15 s after start
+//! Announcements from Tributary's authors (`prism_core::announcements`): asked for 15 s after start
 //! and every 6 hours while they're on. The main window gets them as the `announcements` event,
 //! and asks for the last ones with `announcements_feed` when it opens.
 
@@ -70,7 +70,7 @@ pub fn announcements_feed(app: AppHandle) -> Option<Value> {
 }
 
 /// Asks for the feed now (turning announcements on, or trying one with
-/// `PRISM_ANNOUNCEMENTS_URL`).
+/// `TRIBUTARY_ANNOUNCEMENTS_URL`).
 #[tauri::command]
 pub async fn announcements_check(app: AppHandle) -> Option<Value> {
     check(&app, Duration::ZERO).await

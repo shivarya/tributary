@@ -32,7 +32,7 @@ async fn multi_segment_8_connections_with_keepalive_reuse() {
     assert_eq!(done.size, size);
     assert_eq!(done.path, dir.path().join("a.bin"));
     assert_eq!(sha256_file(&done.path), expected_sha256(11, size));
-    assert!(!dir.path().join("a.bin.prismpart").exists());
+    assert!(!dir.path().join("a.bin.tribpart").exists());
     let stats = srv.stats();
     assert!(
         stats.max_concurrent >= 6,
@@ -1272,7 +1272,7 @@ async fn set_connections_and_cancel() {
         !h.is_finished(),
         "finished before the connections were lowered"
     );
-    let part = h.snapshot().path.unwrap().with_extension("bin.prismpart");
+    let part = h.snapshot().path.unwrap().with_extension("bin.tribpart");
     assert!(part.exists());
     h.cancel(true);
     assert_eq!(wait(&h, 10).await.unwrap_err(), EngineError::Cancelled);
@@ -1540,7 +1540,7 @@ async fn request_size_falls_back_after_a_reset() {
 }
 
 /// A server that hangs up on anything that calls itself Chrome (#402): the download goes on under
-/// Prism's own name, for every request.
+/// Tributary's own name, for every request.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_prism() {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -1571,7 +1571,7 @@ async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_prism() {
                         count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                         return;
                     }
-                    assert!(head.contains("user-agent: prism/"), "{head}");
+                    assert!(head.contains("user-agent: tributary/"), "{head}");
                     let range = head
                         .lines()
                         .find_map(|l| l.strip_prefix("range: bytes="))

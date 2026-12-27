@@ -25,11 +25,11 @@ pub struct Settings {
     pub archives: ArchiveSettings,
     pub video: Video,
     pub hugging_face: HuggingFace,
-    /// AI agents (MCP) and scripts controlling Prism (#232).
+    /// AI agents (MCP) and scripts controlling Tributary (#232).
     pub automation: Automation,
-    /// Prism Send: files and text to nearby devices.
+    /// Tributary Send: files and text to nearby devices.
     pub send: SendSettings,
-    /// Notes from Prism's authors, shown now and then (`announcements.rs`).
+    /// Notes from Tributary's authors, shown now and then (`announcements.rs`).
     pub announcements: AnnouncementSettings,
     /// Sites left out of Settings › Statistics, with their subdomains (PR #380). Their history
     /// is kept, and comes back when a site is taken off the list.
@@ -40,33 +40,24 @@ pub struct Settings {
     pub last_seen_version: String,
 }
 
-/// Announcements from Prism's authors.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// Announcements from Tributary's authors.
+#[derive(Default, Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct AnnouncementSettings {
-    /// Prism asks for them and shows the new ones.
+    /// Tributary asks for them and shows the new ones.
     pub enabled: bool,
     /// The ids of those already shown, newest last.
     pub seen: Vec<String>,
 }
 
-impl Default for AnnouncementSettings {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            seen: Vec::new(),
-        }
-    }
-}
-
-/// Prism Send: files and text to and from nearby devices on the same network. It listens only
+/// Tributary Send: files and text to and from nearby devices on the same network. It listens only
 /// while its window is open.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct SendSettings {
     /// This device's name for the others ("" until a ready-made one is picked on first use).
     pub alias: String,
-    /// Where received files go ("" = `Prism Send` in the download folder).
+    /// Where received files go ("" = `Tributary Send` in the download folder).
     pub folder: String,
     /// Received files also show up in the download list.
     pub add_to_list: bool,
@@ -74,7 +65,7 @@ pub struct SendSettings {
     pub favourites: Vec<SendFavourite>,
     /// Asked of every sender when not empty.
     pub pin: String,
-    /// Big files to another Prism go over several connections at once.
+    /// Big files to another Tributary go over several connections at once.
     pub fast: bool,
 }
 
@@ -95,7 +86,7 @@ impl SendSettings {
     /// The folder received files go to.
     pub fn receive_dir(&self, downloads: &Downloads) -> PathBuf {
         if self.folder.trim().is_empty() {
-            downloads.default_dir.join("Prism Send")
+            downloads.default_dir.join("Tributary Send")
         } else {
             PathBuf::from(self.folder.trim())
         }
@@ -111,7 +102,7 @@ pub struct SendFavourite {
     pub alias: String,
 }
 
-/// AI agents and scripts controlling Prism (#232): `prism-native-host mcp` (an MCP server) and
+/// AI agents and scripts controlling Tributary (#232): `tributary-native-host mcp` (an MCP server) and
 /// its commands (`add`, `list`, ...) talk to the running app; see `manager::control`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default, rename_all = "camelCase")]
@@ -140,7 +131,7 @@ pub struct General {
     pub launch_at_startup: bool,
     pub start_minimized: bool,
     pub close_to_tray: bool,
-    /// No icon in the notification area. Prism otherwise behaves as usual, so it can still wait
+    /// No icon in the notification area. Tributary otherwise behaves as usual, so it can still wait
     /// in the background and starting it again brings the window back.
     pub hide_tray_icon: bool,
     /// Show the "Download File" dialog for downloads captured from the browser.
@@ -163,7 +154,7 @@ pub struct General {
     pub confirm_delete: bool,
     /// Move deleted items to Trash (restorable) instead of forgetting them.
     pub use_trash: bool,
-    /// Look for new Prism versions on start and every few hours.
+    /// Look for new Tributary versions on start and every few hours.
     pub check_updates: bool,
     /// Finished downloads whose file was deleted from the computer leave the list (off by default).
     pub remove_deleted_files: bool,
@@ -178,7 +169,7 @@ pub struct General {
     pub language: String,
     /// Calendar used for dates and date pickers when the UI language is Persian.
     pub calendar: Calendar,
-    /// macOS (#34): no Dock icon while Prism waits in the menu bar (it's back while the main
+    /// macOS (#34): no Dock icon while Tributary waits in the menu bar (it's back while the main
     /// window is open).
     pub hide_dock_icon: bool,
 }
@@ -220,9 +211,9 @@ impl Default for General {
 }
 
 impl General {
-    /// Whether the main window opens when Prism starts. "Start minimized" and starting in the
+    /// Whether the main window opens when Tributary starts. "Start minimized" and starting in the
     /// background (autostart) keep it closed; a hidden tray icon is no reason to open it, since
-    /// starting Prism again brings the window back (single instance).
+    /// starting Tributary again brings the window back (single instance).
     pub fn starts_with_main_window(&self, background: bool) -> bool {
         !self.start_minimized && !background
     }
@@ -279,7 +270,7 @@ pub struct Appearance {
     pub reduce_transparency: bool,
     /// Use the OS window material (Mica / vibrancy) behind the window.
     pub window_material: bool,
-    /// The system's own title bar and window frame instead of Prism's (#236). Not for the mini
+    /// The system's own title bar and window frame instead of Tributary's (#236). Not for the mini
     /// window and the drop zone, which are small floating panels.
     pub system_title_bar: bool,
     /// Lightweight mode (#396), for older graphics cards and slow PCs: no glass, window material,
@@ -291,7 +282,7 @@ pub struct Appearance {
     /// The sidebar's Categories section (#146). Hidden, downloads still get a category; with
     /// "Sort into category folders" off too, everything goes into the main folder (#180).
     pub show_categories: bool,
-    /// The list Prism opens on: "all" or "unfinished" (#213).
+    /// The list Tributary opens on: "all" or "unfinished" (#213).
     pub start_view: String,
     /// Toolbar buttons hidden in Settings › Appearance (#224, #222), by id ("model", "mini"…).
     pub hidden_tools: Vec<String>,
@@ -301,7 +292,7 @@ pub struct Appearance {
     /// Interface size in percent (#86): every window's page is zoomed by it, apart from the
     /// system's display scaling. See [`Self::ui_zoom`].
     pub ui_scale: u32,
-    /// The name of an installed font for the interface (#475). Empty: Prism's own (Inter).
+    /// The name of an installed font for the interface (#475). Empty: Tributary's own (Inter).
     pub ui_font: String,
     /// Show a per-column filter button on each column header in the main download list.
     pub column_filters: bool,
@@ -422,13 +413,13 @@ pub struct Downloads {
     /// Global speed limit in bytes/s used when the limiter is switched on.
     pub speed_limit: u64,
     pub speed_limiter_enabled: bool,
-    /// Prism starts with the limiter off, even if it was on when it closed (#478).
+    /// Tributary starts with the limiter off, even if it was on when it closed (#478).
     pub limiter_off_on_start: bool,
     /// Limits offered by the status bar's Limit menu, fastest first.
     pub speed_presets: Vec<u64>,
     /// How download speeds and limits are shown (bytes/s or bits/s).
     pub speed_unit: SpeedUnit,
-    /// Start again what was downloading (or waiting in a queue) when Prism closed (#213).
+    /// Start again what was downloading (or waiting in a queue) when Tributary closed (#213).
     pub continue_on_start: bool,
     /// Folders downloads were saved to lately, newest first (the save-folder menus, #212).
     pub recent_dirs: Vec<String>,
@@ -466,7 +457,7 @@ pub struct DownloadRule {
     /// Size bounds in MiB, 0 for none. A file of unknown size matches no bound.
     pub min_size_mb: u64,
     pub max_size_mb: u64,
-    /// What a match sets; empty leaves Prism's own choice.
+    /// What a match sets; empty leaves Tributary's own choice.
     pub save_dir: String,
     pub category: String,
     pub queue_id: String,
@@ -599,7 +590,7 @@ pub struct Connection {
     /// Trackers added to every torrent next to its own (#175), as the user typed them; see
     /// [`Connection::extra_trackers`].
     pub torrent_trackers: Vec<String>,
-    /// The port other peers call Prism on (0 = Prism's own choice). Read when the torrent
+    /// The port other peers call Tributary on (0 = Tributary's own choice). Read when the torrent
     /// session starts.
     pub torrent_port: u16,
     /// Where torrents are saved ("" = by category, like everything else, #456).
@@ -733,11 +724,11 @@ pub struct Capture {
     /// Invert the key (#191): the browser keeps every download unless the key is held on the click.
     pub hold_to_capture: bool,
     pub video_button: bool,
-    /// "full" (the "Download" pill) or "compact" (a small round Prism button, #215).
+    /// "full" (the "Download" pill) or "compact" (a small round Tributary button, #215).
     pub video_button_style: String,
     /// Show the floating button only for videos at least this many seconds long (0 = always).
     pub video_min_duration_secs: u32,
-    /// The sites whose browser session Prism takes (#268): the cookies and the `Cookie` and
+    /// The sites whose browser session Tributary takes (#268): the cookies and the `Cookie` and
     /// `Authorization` headers the extension sends along, for files that need you signed in.
     pub browser_session: SessionSharing,
     /// The sites for [`SessionSharing::Sites`], written like [`Self::excluded_sites`].
@@ -821,7 +812,7 @@ pub struct Sounds {
     /// The "download complete" sound: "classic", one of the app's `complete-<id>.wav`, or
     /// "custom" for `custom_complete`.
     pub complete_sound: String,
-    /// Sound files of the user's own (#67), "" for Prism's: the complete one plays when
+    /// Sound files of the user's own (#67), "" for Tributary's: the complete one plays when
     /// `complete_sound` is "custom" (so it can be kept while trying the others).
     pub custom_complete: String,
     pub custom_failed: String,
@@ -847,7 +838,7 @@ impl Sounds {
         (!f.trim().is_empty()).then_some(f.as_str())
     }
 
-    /// Whether `path` is one of the user's own sound files (the only files Prism reads to play).
+    /// Whether `path` is one of the user's own sound files (the only files Tributary reads to play).
     pub fn is_custom_file(&self, path: &str) -> bool {
         !path.trim().is_empty()
             && [
@@ -957,7 +948,7 @@ pub struct Video {
     /// Preferred max height ("best" = 0).
     pub preferred_height: u32,
     /// Codec picked when a video has several at the same quality: "av1", "vp9", "h264", or
-    /// empty for Prism's usual order (#152).
+    /// empty for Tributary's usual order (#152).
     pub preferred_codec: String,
     pub container: String,
     /// Finished `.ts` and `.mkv` files become `.mp4`, without encoding again (#437).
@@ -1233,7 +1224,7 @@ mod tests {
         assert!(s.is_custom_file("/s/q.ogg"));
         assert!(!s.is_custom_file("/etc/passwd"));
         assert!(!s.is_custom_file(""));
-        // Settings saved by an older version keep Prism's sounds.
+        // Settings saved by an older version keep Tributary's sounds.
         let old: Sounds = serde_json::from_str(r#"{"completeSound":"kalimba"}"#).unwrap();
         assert_eq!(old.custom_file("complete", &old.complete_sound), None);
     }

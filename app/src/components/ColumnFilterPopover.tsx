@@ -23,7 +23,7 @@ import { DatePicker } from "./DatePicker";
 
 /**
  * Portaled popover for filtering a single column of the download table.
- * Matches Prism's floating menus (`glass-strong blur-sm anim-pop-in`) and plays nicely
+ * Matches Tributary's floating menus (`glass-strong blur-sm anim-pop-in`) and plays nicely
  * with nested Jalali `DatePicker` popovers (`.jcal`).
  */
 export function ColumnFilterPopover({

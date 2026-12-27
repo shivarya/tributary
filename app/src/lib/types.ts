@@ -258,7 +258,7 @@ export interface Settings {
     launchAtStartup: boolean;
     startMinimized: boolean;
     closeToTray: boolean;
-    /** No icon in the notification area; starting Prism again brings the window back. */
+    /** No icon in the notification area; starting Tributary again brings the window back. */
     hideTrayIcon: boolean;
     showCaptureDialog: boolean;
     skipDialogForCategorized: boolean;
@@ -282,7 +282,7 @@ export interface Settings {
     removeFinishedAfterDays?: number;
     /** They leave the list a few seconds after they finish (#492). */
     removeFinishedAtOnce?: boolean;
-    /** macOS: no Dock icon while Prism waits in the menu bar. */
+    /** macOS: no Dock icon while Tributary waits in the menu bar. */
     hideDockIcon: boolean;
   };
   appearance: {
@@ -297,7 +297,7 @@ export interface Settings {
     motion: "system" | "full" | "reduced";
     reduceTransparency: boolean;
     windowMaterial: boolean;
-    /** The system's title bar and frame instead of Prism's (#236). */
+    /** The system's title bar and frame instead of Tributary's (#236). */
     systemTitleBar?: boolean;
     /** Lightweight mode (#396): no glass, window material, shadows or animations, for older
      *  graphics cards and slow PCs. Missing in settings from before 1.4.0. */
@@ -306,7 +306,7 @@ export interface Settings {
     /** Just the download list: no sidebar, details pane or tips. */
     compactView: boolean;
     showCategories: boolean;
-    /** The list Prism opens on (#213). */
+    /** The list Tributary opens on (#213). */
     startView?: "all" | "unfinished";
     /** Toolbar buttons hidden in Settings › Appearance (ids from `TOOLBAR_TOOLS`). */
     hiddenTools?: string[];
@@ -314,7 +314,7 @@ export interface Settings {
     hiddenSidebar?: string[];
     /** Interface size in percent (#86), see `lib/zoom.ts`. */
     uiScale?: number;
-    /** The name of an installed font for the interface (#475); empty is Prism's own. */
+    /** The name of an installed font for the interface (#475); empty is Tributary's own. */
     uiFont?: string;
     /** Show a per-column filter button on each column header in the main download list. */
     columnFilters?: boolean;
@@ -336,13 +336,13 @@ export interface Settings {
     maxSimultaneous: number;
     speedLimit: number;
     speedLimiterEnabled: boolean;
-    /** Prism starts with the limiter off (#478). */
+    /** Tributary starts with the limiter off (#478). */
     limiterOffOnStart?: boolean;
     /** Limits offered by the status bar's Limit menu, fastest first. */
     speedPresets?: number[];
     /** How download speeds and limits are shown ("bytes" = MB/s, "bits" = Mbps). */
     speedUnit?: SpeedUnit;
-    /** Start again what was running when Prism closed (#213). */
+    /** Start again what was running when Tributary closed (#213). */
     continueOnStart?: boolean;
     /** Folders downloads were saved to lately, newest first (#212). */
     recentDirs?: string[];
@@ -409,7 +409,7 @@ export interface Settings {
     /** Invert the key (#191): the browser keeps every download unless the key is held while clicking. */
     holdToCapture: boolean;
     videoButton: boolean;
-    /** The extension's button on videos: the "Download" pill or a small round Prism icon (#215). */
+    /** The extension's button on videos: the "Download" pill or a small round Tributary icon (#215). */
     videoButtonStyle?: "full" | "compact";
     videoMinDurationSecs: number;
   };
@@ -423,18 +423,18 @@ export interface Settings {
     volume: number;
     /** "classic", a built-in complete-<id>, or "custom" for customComplete. */
     completeSound: string;
-    /** Sound files of one's own ("" = Prism's sound). */
+    /** Sound files of one's own ("" = Tributary's sound). */
     customComplete: string;
     customFailed: string;
     customQueue: string;
     customAdded?: string;
   };
   clipboard: { monitor: boolean; ask: boolean };
-  /** AI agents (MCP) and scripts may control Prism (#232); missing in settings from before 1.3.0. */
+  /** AI agents (MCP) and scripts may control Tributary (#232); missing in settings from before 1.3.0. */
   automation?: { enabled: boolean };
-  /** Notes from Prism's authors (1.4.0); missing in settings from before. */
+  /** Notes from Tributary's authors (1.4.0); missing in settings from before. */
   announcements?: { enabled: boolean; seen: string[] };
-  /** Prism Send (1.4.0): files and text to nearby devices; missing in settings from before. */
+  /** Tributary Send (1.4.0): files and text to nearby devices; missing in settings from before. */
   send?: { alias: string; folder: string; addToList: boolean; favourites: { fingerprint: string; alias: string }[]; pin: string; fast: boolean };
   /** Sites left out of the statistics, with their subdomains (PR #380); missing in settings from
    *  before 1.4.0, so read it with `?? []`. */
@@ -452,7 +452,7 @@ export interface Settings {
     ffmpegPath: string;
     autoUpdate: boolean;
     preferredHeight: number;
-    /** "av1", "vp9", "h264", or "" for Prism's usual order (#152). */
+    /** "av1", "vp9", "h264", or "" for Tributary's usual order (#152). */
     preferredCodec?: string;
     container: string;
     /** Finished .ts and .mkv files become .mp4, without encoding again (#437). */
@@ -532,7 +532,7 @@ export interface Placement {
   queueId: string | null;
 }
 
-/** A download rule (#220): every condition it has must match; empty actions leave Prism's choice. */
+/** A download rule (#220): every condition it has must match; empty actions leave Tributary's choice. */
 export interface DownloadRule {
   name: string;
   enabled: boolean;
@@ -557,7 +557,7 @@ export interface ZipFile {
   /** Unpacked size. */
   size: number;
   encrypted: boolean;
-  /** Prism can download just this file (stored or deflated, not encrypted). */
+  /** Tributary can download just this file (stored or deflated, not encrypted). */
   extractable: boolean;
 }
 

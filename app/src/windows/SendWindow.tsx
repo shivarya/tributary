@@ -38,7 +38,7 @@ import { attempt, toast } from "../lib/ui";
 import { copyText, pickFolder, readClipboardText, win } from "../lib/win";
 import "../styles/send.css";
 
-/** What the window was opened with: files to send (from the list's menu, or dropped on Prism). */
+/** What the window was opened with: files to send (from the list's menu, or dropped on Tributary). */
 export interface SendRoute {
   paths?: string[];
 }
@@ -54,7 +54,7 @@ async function choose(folder: boolean): Promise<string[]> {
 }
 
 /**
- * Prism Send: files, folders and text to devices on the same network (phones too), and from
+ * Tributary Send: files, folders and text to devices on the same network (phones too), and from
  * them. Listens only while this window is open.
  */
 export default function SendWindow({ route }: { route: SendRoute }) {
@@ -239,8 +239,8 @@ export default function SendWindow({ route }: { route: SendRoute }) {
       kind="send"
       title={
         <span className="sendwin__title">
-          {t("Prism Send")}
-          <span className="badge badge--accent sendwin__beta" data-tip={t("Prism Send is new. Some things may not work yet.")}>
+          {t("Tributary Send")}
+          <span className="badge badge--accent sendwin__beta" data-tip={t("Tributary Send is new. Some things may not work yet.")}>
             {t("Beta")}
           </span>
         </span>
@@ -395,7 +395,7 @@ export default function SendWindow({ route }: { route: SendRoute }) {
             )}
 
             <div className="send__go">
-              <span className="send__tagline">{t("Send faster with Prism")}</span>
+              <span className="send__tagline">{t("Send faster with Tributary")}</span>
               <span className="spacer" />
               <button type="button" className="btn btn--primary send__button" disabled={!canSend} onClick={() => void doSend()}>
                 <Icon name="send" size={15} /> {sendLabel}
@@ -409,7 +409,7 @@ export default function SendWindow({ route }: { route: SendRoute }) {
 
       <footer className="dialog__footer send__footer">
         <Icon name="info" size={14} className="text-tertiary" />
-        <span className="t-small text-tertiary">{t("Devices find each other on the same Wi‑Fi or network. Prism receives only while this window is open.")}</span>
+        <span className="t-small text-tertiary">{t("Devices find each other on the same Wi‑Fi or network. Tributary receives only while this window is open.")}</span>
         <span className="spacer" />
         <button type="button" className="btn btn--ghost" onClick={close}>
           {t("Close")}
@@ -437,7 +437,7 @@ export default function SendWindow({ route }: { route: SendRoute }) {
           </>
         }
       >
-        <p className="send__modal-text">{t("Files are still on their way. Closing Prism Send stops them.")}</p>
+        <p className="send__modal-text">{t("Files are still on their way. Closing Tributary Send stops them.")}</p>
       </Modal>
     </WindowFrame>
   );
@@ -501,7 +501,7 @@ function ThisDevice({
         >
           <Icon name="rename" size={14} />
         </button>
-        <button type="button" className="btn btn--icon btn--ghost btn--sm" aria-label={t("Prism Send settings")} data-tip={t("Settings")} onClick={onSettings}>
+        <button type="button" className="btn btn--icon btn--ghost btn--sm" aria-label={t("Tributary Send settings")} data-tip={t("Settings")} onClick={onSettings}>
           <Icon name="settings" size={14} />
         </button>
       </div>
@@ -543,8 +543,8 @@ function ThisDevice({
           <span className="ellipsis">{t("Ready to receive · {network}", { network: status?.loopback ? "127.0.0.1" : networkLabel(network) })}</span>
         )}
       </div>
-      {ready && status && !status.multicast && !status.loopback && <p className="sdev-me__note">{t("This network hides devices from each other, so Prism looks for them address by address. That takes a few seconds.")}</p>}
-      {ready && status?.otherPort && !status.loopback && <p className="sdev-me__note">{t("Another app uses Prism Send’s usual port, so this one uses port {port}.", { port: status.port })}</p>}
+      {ready && status && !status.multicast && !status.loopback && <p className="sdev-me__note">{t("This network hides devices from each other, so Tributary looks for them address by address. That takes a few seconds.")}</p>}
+      {ready && status?.otherPort && !status.loopback && <p className="sdev-me__note">{t("Another app uses Tributary Send’s usual port, so this one uses port {port}.", { port: status.port })}</p>}
       {ready && status?.pin && (
         <p className="sdev-me__note">
           <Icon name="lock-closed" size={12} /> {t("Senders need your PIN.")}
@@ -613,7 +613,7 @@ function Devices({ status, devices, selected, onToggle }: { status: SendStatus |
               <span />
             </span>
             <b>{t("Looking for devices…")}</b>
-            <span className="t-small text-tertiary">{t("Open Prism Send on the other computer. Phones can use the free LocalSend app. Both need the same Wi‑Fi.")}</span>
+            <span className="t-small text-tertiary">{t("Open Tributary Send on the other computer. Phones can use the free LocalSend app. Both need the same Wi‑Fi.")}</span>
           </div>
         )}
       </div>
@@ -644,12 +644,12 @@ function DeviceRow({ device: d, presets, selected, onToggle }: { device: SendDev
       <div className="sdevice__txt">
         <b className="ellipsis">{d.alias}</b>
         <small className="ellipsis">
-          {d.prism ? "Prism" : (d.model ?? t("Device"))} · {d.ip}
+          {d.prism ? "Tributary" : (d.model ?? t("Device"))} · {d.ip}
         </small>
       </div>
       <span className="sdevice__end">
         {d.prism && (
-          <span className="sdevice__fast" data-tip={t("Prism: big files go over several connections")}>
+          <span className="sdevice__fast" data-tip={t("Tributary: big files go over several connections")}>
             <Icon name="bolt" size={12} />
           </span>
         )}
@@ -732,7 +732,7 @@ function MessageCard({ message: m, onDismiss }: { message: TextMessage; onDismis
                 })
               }
             >
-              <Icon name="download" size={14} /> {t("Download with Prism")}
+              <Icon name="download" size={14} /> {t("Download with Tributary")}
             </button>
           </>
         )}
@@ -1095,7 +1095,7 @@ function SettingsDialog({
   };
   const favourites = settings?.favourites ?? [];
   return (
-    <Modal open={open} onClose={onClose} title={t("Prism Send settings")} icon={<Icon name="settings" size={17} />} width={520}>
+    <Modal open={open} onClose={onClose} title={t("Tributary Send settings")} icon={<Icon name="settings" size={17} />} width={520}>
       <div className="sset">
         <div className="sset__row">
           <div>
@@ -1142,10 +1142,10 @@ function SettingsDialog({
         )}
         <div className="sset__row">
           <div>
-            <b>{t("Several connections between Prisms")}</b>
-            <small>{t("Big files go faster when the other device runs Prism too.")}</small>
+            <b>{t("Several connections between Tributary apps")}</b>
+            <small>{t("Big files go faster when the other device runs Tributary too.")}</small>
           </div>
-          <Switch checked={settings?.fast ?? true} onChange={(v) => void update({ fast: v })} label={t("Several connections between Prisms")} />
+          <Switch checked={settings?.fast ?? true} onChange={(v) => void update({ fast: v })} label={t("Several connections between Tributary apps")} />
         </div>
         {favourites.length > 0 && (
           <div className="sset__favs">

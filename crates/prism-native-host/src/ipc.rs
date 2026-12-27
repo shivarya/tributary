@@ -24,7 +24,7 @@ const HEALTH_TIMEOUT: Duration = Duration::from_millis(1500);
 /// The same before a message: a busy app gets longer than while it is being launched.
 const PROOF_TIMEOUT: Duration = Duration::from_secs(5);
 /// Header of a health check that asks the app to prove it holds the token.
-const CHALLENGE_HEADER: &str = "X-Prism-Challenge";
+const CHALLENGE_HEADER: &str = "X-Tributary-Challenge";
 
 /// Contents of `ipc.json` (written by the app).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -251,7 +251,7 @@ impl AppClient {
                 .is_some_and(|p| constant_time_eq(p.as_bytes(), expected.as_bytes()));
         if !proven {
             log_info!(
-                "the program on port {} did not prove it is Prism; ipc.json is stale",
+                "the program on port {} did not prove it is Tributary; ipc.json is stale",
                 info.port
             );
         }
@@ -283,7 +283,7 @@ impl AppClient {
             let attempt = match &info {
                 // Nothing goes to a server that hasn't shown it is the app (see `healthy`).
                 Some(i) if i.challenge && !self.healthy(i, PROOF_TIMEOUT) => {
-                    Attempt::NotRunning("the app's port is not answered by Prism".into())
+                    Attempt::NotRunning("the app's port is not answered by Tributary".into())
                 }
                 Some(i) => self.post(i, route, body, timeout),
                 None => Attempt::NotRunning("ipc.json not found".into()),
@@ -309,7 +309,7 @@ impl AppClient {
                     if !allow_launch {
                         return Err((
                             codes::APP_NOT_RUNNING,
-                            format!("Prism is not running ({why})"),
+                            format!("Tributary is not running ({why})"),
                         ));
                     }
                     if launched {
@@ -340,7 +340,10 @@ impl AppClient {
             log_error!("launching {} failed: {e}", self.app_exe.display());
             (
                 codes::APP_UNREACHABLE,
-                format!("could not start Prism ({}): {e}", self.app_exe.display()),
+                format!(
+                    "could not start Tributary ({}): {e}",
+                    self.app_exe.display()
+                ),
             )
         })?;
         log_info!("launched {} --background", self.app_exe.display());
@@ -358,7 +361,7 @@ impl AppClient {
         }
         Err((
             codes::APP_UNREACHABLE,
-            format!("Prism did not start within {} s", LAUNCH_WAIT.as_secs()),
+            format!("Tributary did not start within {} s", LAUNCH_WAIT.as_secs()),
         ))
     }
 }
@@ -524,7 +527,7 @@ mod tests {
 
     #[test]
     fn only_the_app_passes_the_health_check() {
-        let client = AppClient::new(None, PathBuf::from("prism.exe"));
+        let client = AppClient::new(None, PathBuf::from("tributary.exe"));
         // A program that took the port answers like the app, but can't make the proof.
         for fake in [
             r#"{"ok":true,"app":"prism"}"#,

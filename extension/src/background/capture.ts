@@ -17,7 +17,7 @@ import { t } from '../shared/i18n';
  * saves it. `downloads.onCreated` is the backstop for the rest (a type Firefox
  * may show but saved anyway): there the app is asked while the browser
  * downloads, so a small file can be finished by the time the app takes it.
- * That copy is removed then, so only Prism's is left (#371).
+ * That copy is removed then, so only Tributary's is left (#371).
  */
 import { BypassTracker } from '../shared/bypass';
 import { api } from '../shared/api';
@@ -223,7 +223,7 @@ function wasDecided(url: string): boolean {
 /**
  * The app took a download Firefox had already started. Cancel it; one that finished meanwhile
  * keeps its file when cancelled (Firefox: "already complete"), so that file is removed, or both
- * the browser and Prism would end up with a copy (#371).
+ * the browser and Tributary would end up with a copy (#371).
  */
 async function dropBrowserCopy(id: number): Promise<void> {
   try {

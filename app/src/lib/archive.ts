@@ -31,13 +31,13 @@ export function extractProblem(reason: string | null | undefined, detail?: strin
     case "noSpace":
       return t("Not enough free space to extract it");
     case "tooBig":
-      return t("It would unpack to far too much, so Prism stopped");
+      return t("It would unpack to far too much, so Tributary stopped");
     case "damaged":
       return t("The archive is damaged or incomplete");
     case "unsupported":
-      return t("Prism can’t extract this kind of archive");
+      return t("Tributary can’t extract this kind of archive");
     case "interrupted":
-      return t("Prism was closed while extracting");
+      return t("Tributary was closed while extracting");
     case "busy":
       return t("Extracting…");
     default:

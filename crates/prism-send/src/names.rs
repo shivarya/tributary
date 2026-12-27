@@ -105,6 +105,7 @@ pub fn random_name() -> &'static str {
 pub fn clean_alias(alias: &str) -> String {
     let one_line: String = alias
         .chars()
+        .filter(|c| !crate::fsutil::is_deceptive(*c))
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect();
     let trimmed = one_line.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -126,6 +127,7 @@ mod tests {
     fn cleans_names() {
         assert_eq!(clean_alias("  My\n Laptop\t "), "My Laptop");
         assert_eq!(clean_alias(&"x".repeat(80)).len(), 48);
+        assert_eq!(clean_alias("Lap\u{202e}top\u{200b}"), "Laptop");
         assert_eq!(clean_alias("Žluťoučký Beam"), "Žluťoučký Beam");
     }
 }

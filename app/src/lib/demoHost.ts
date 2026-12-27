@@ -1,4 +1,4 @@
-// The website's live demo (prismdl.site/demo/): the main window and every dialog run in their own
+// The website's live demo (a web page): the main window and every dialog run in their own
 // frame on one page, and all of them use the main frame's demo backend, so a download added in
 // the Add URL frame shows up in the main window's list. Never active inside Tauri.
 
@@ -72,7 +72,7 @@ export async function demoBackend(): Promise<Backend> {
 function withWindows(backend: Backend, host: DemoHost): Backend {
   const invoke = (async (cmd: string, args: Record<string, unknown> = {}) => {
     switch (cmd) {
-      // the demo is always the newest Prism: no update banner, no "What's new"
+      // the demo is always the newest Tributary: no update banner, no "What's new"
       case "check_update":
         return null;
       case "open_window":

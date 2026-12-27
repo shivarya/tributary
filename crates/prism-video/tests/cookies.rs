@@ -1,5 +1,5 @@
 //! "Cookies from browser" that yt-dlp can't read (Chrome / Edge on Windows lock and encrypt
-//! them) must not break every video: Prism retries without them and explains the failure.
+//! them) must not break every video: Tributary retries without them and explains the failure.
 
 mod common;
 

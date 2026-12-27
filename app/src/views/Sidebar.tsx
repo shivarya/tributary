@@ -71,7 +71,7 @@ const CHROMIUM = typeof navigator !== "undefined" && /Chrome\//.test(navigator.u
 /**
  * Collapses or expands the sidebar, with the downloads pane following its edge over a moment
  * (PR #379). The View Transitions API animates snapshots, so the glass and the long list change
- * their layout once, not every frame. Instant with reduced motion (Prism's setting, the system's
+ * their layout once, not every frame. Instant with reduced motion (Tributary's setting, the system's
  * or lightweight mode: the root's `reduce-motion` class has them all), on WebKit, and where the
  * API is missing. The panels get their transition names only for the moment it runs.
  */
@@ -167,7 +167,7 @@ export function Sidebar() {
       <div className="brand" data-tauri-drag-region>
         <BrandTile size={28} />
         <span className="brand__name" data-tauri-drag-region>
-          Prism
+          Tributary
         </span>
         <button
           type="button"
@@ -225,9 +225,9 @@ export function Sidebar() {
         {!hidden.has("tools") && (
           <>
             <Section title={t("Tools")} />
-            <button type="button" className="side-item" title={t("Send files and text to devices nearby")} aria-label={rail ? t("Prism Send") : undefined} data-tip={rail ? t("Prism Send") : undefined} onClick={() => openSend(selectedFilePaths())}>
+            <button type="button" className="side-item" title={t("Send files and text to devices nearby")} aria-label={rail ? t("Tributary Send") : undefined} data-tip={rail ? t("Tributary Send") : undefined} onClick={() => openSend(selectedFilePaths())}>
               <Icon name="send" size={16} />
-              <span className="side-item__label">{t("Prism Send")}</span>
+              <span className="side-item__label">{t("Tributary Send")}</span>
               <span className="badge badge--accent side-beta">{t("Beta")}</span>
             </button>
             <ToolItem icon="convert" label={t("Convert")} tab="convert" />
@@ -358,7 +358,7 @@ function SideFooter() {
         className="side-foot__status"
         onClick={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })}
         aria-label={rail ? t("Browser integration") : undefined}
-        data-tip={ok ? t("The browser extension is connected") : closed ? t("Prism connects when your browser is open") : t("Set up browser integration")}
+        data-tip={ok ? t("The browser extension is connected") : closed ? t("Tributary connects when your browser is open") : t("Set up browser integration")}
       >
         <Icon name="browser" size={15} />
         <span className="ellipsis">

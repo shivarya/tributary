@@ -339,7 +339,7 @@ mod tests {
     #[test]
     fn create_write_read_rename() {
         let dir = tempfile::tempdir().unwrap();
-        let p = dir.path().join("x.prismpart");
+        let p = dir.path().join("x.tribpart");
         let f = create_part_file(&p, Some(10 << 20), true).unwrap();
         assert_eq!(f.metadata().unwrap().len(), 10 << 20);
         assert!(
@@ -370,7 +370,7 @@ mod tests {
     #[test]
     fn a_deleted_open_file_is_saved_again() {
         let dir = tempfile::tempdir().unwrap();
-        let p = dir.path().join("x.prismpart");
+        let p = dir.path().join("x.tribpart");
         let size = (5 << 20) + 3;
         let f = create_part_file(&p, Some(size), true).unwrap();
         write_all_at(&f, b"head", 0).unwrap();
@@ -390,7 +390,7 @@ mod tests {
         drop(f);
 
         // Moved away by someone else: the data is still the open file's.
-        let q = dir.path().join("y.prismpart");
+        let q = dir.path().join("y.tribpart");
         let f = create_part_file(&q, Some(8), true).unwrap();
         std::fs::rename(&q, dir.path().join("elsewhere")).unwrap();
         assert!(is_deleted(&f, &q));
@@ -403,7 +403,7 @@ mod tests {
         let deep = dir.path().join("d".repeat(120)).join("e".repeat(120));
         std::fs::create_dir_all(&deep).unwrap();
         let (from, to) = (
-            deep.join("long name.bin.prismpart"),
+            deep.join("long name.bin.tribpart"),
             deep.join("long name.bin"),
         );
         assert!(from.as_os_str().len() > 260);
@@ -418,7 +418,7 @@ mod tests {
     fn a_resumed_file_needs_only_the_space_it_does_not_hold_yet() {
         let dir = tempfile::tempdir().unwrap();
         let size = 8 << 20;
-        let f = create_part_file(&dir.path().join("x.prismpart"), Some(size), true).unwrap();
+        let f = create_part_file(&dir.path().join("x.tribpart"), Some(size), true).unwrap();
         write_all_at(&f, &[1u8; 1 << 20], 0).unwrap();
         f.sync_all().unwrap();
         let remaining = size - (1 << 20);

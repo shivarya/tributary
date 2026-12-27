@@ -1,4 +1,4 @@
-//! Files that came from another device (Prism Send) join the list as finished downloads: they
+//! Files that came from another device (Tributary Send) join the list as finished downloads: they
 //! can be opened, shown in their folder, converted and sent on, but there is nothing to download
 //! again.
 
@@ -9,7 +9,7 @@ use anyhow::{Result, bail};
 use std::path::Path;
 
 /// What the list shows as the file's source.
-pub const RECEIVED_SITE: &str = "Prism Send";
+pub const RECEIVED_SITE: &str = "Tributary Send";
 
 impl Core {
     /// Adds a received file as a finished item; `from` is the sending device's name.
@@ -69,7 +69,7 @@ mod tests {
         })
         .await
         .unwrap();
-        let file = dir.path().join("Prism Send").join("photo.jpg");
+        let file = dir.path().join("Tributary Send").join("photo.jpg");
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, b"jpeg").unwrap();
         let item = core.add_received_file(&file, "Blue Beam").unwrap();

@@ -50,8 +50,8 @@ export async function sendSingleLink(url: string, referrer: string | undefined, 
 }
 
 /**
- * "Download with Prism" on a video/audio element that plays a `blob:` (MSE) stream, which has
- * no URL to hand over: open the page's Prism video menu for that element (it knows the post on
+ * "Download with Tributary" on a video/audio element that plays a `blob:` (MSE) stream, which has
+ * no URL to hand over: open the page's Tributary video menu for that element (it knows the post on
  * a feed and the streams it loaded); without the in-page button, let the app read the page.
  */
 async function downloadElementVideo(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined): Promise<void> {

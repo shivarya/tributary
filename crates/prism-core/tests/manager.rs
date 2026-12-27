@@ -5,7 +5,7 @@
 use prism_core::events::{CaptureSource, CoreEvent};
 use prism_core::ipc::IpcHandler;
 use prism_core::manager::{
-    CaptureDecision, Core, CoreOptions, ListFormat, NewItem, SkippedReason, StartMode,
+    CaptureDecision, Core, CoreOptions, ItemPatch, ListFormat, NewItem, SkippedReason, StartMode,
     VideoDecision,
 };
 use prism_core::model::{DownloadItem, ItemKind, PostAction, Queue, Status};
@@ -475,7 +475,7 @@ async fn browser_messages_follow_protocol() {
 
 /// "Capture only with the key" (#191): the hello reply carries it, an extension that knows it
 /// says how it decided, and a capture from an older extension (which takes every download) stays
-/// in the browser. "Download with Prism" is the user's own pick and is never turned away.
+/// in the browser. "Download with Tributary" is the user's own pick and is never turned away.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn hold_to_capture_leaves_an_older_extensions_captures_to_the_browser() {
     let server = TestServer::start(ServerConfig::default()).await.unwrap();
@@ -568,7 +568,7 @@ async fn video_quality_pick_opens_a_capture_dialog_instead_of_starting() {
     assert!(core.confirm_capture(decision).is_ok());
 }
 
-/// A format picked in the video menu of a site Prism reads (YouTube and the like) opens the
+/// A format picked in the video menu of a site Tributary reads (YouTube and the like) opens the
 /// Download video window with that quality picked ("Only a part", the folder, the options are
 /// there), not the plain file dialog; the download keeps the tab's session (cookies, user agent).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -823,7 +823,7 @@ async fn downloads_continue_after_restart_for_update() {
     );
 }
 
-/// Four downloads in a queue that runs three at a time, then Prism closes: the id of the one
+/// Four downloads in a queue that runs three at a time, then Tributary closes: the id of the one
 /// that was waiting.
 async fn close_with_one_waiting(
     dir: &Path,
@@ -861,7 +861,7 @@ async fn close_with_one_waiting(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn waiting_downloads_continue_on_start_only_when_asked() {
-    // #213: "Continue downloads when Prism starts".
+    // #213: "Continue downloads when Tributary starts".
     let server = TestServer::start(ServerConfig::default()).await.unwrap();
     // Off (the default): the waiting one starts paused, like everything else.
     let tmp = tempfile::tempdir().unwrap();
@@ -954,7 +954,7 @@ async fn removing_an_unfinished_download_removes_its_partial_file() {
     wait_downloaded(&core, &id, 512 * 1024).await;
     core.pause_items(std::slice::from_ref(&id));
     wait_paused(&core, &id).await;
-    let part = tmp.path().join("dl").join("gone.bin.prismpart");
+    let part = tmp.path().join("dl").join("gone.bin.tribpart");
     assert!(part.exists(), "partial file expected at {}", part.display());
     // Trash, then empty the trash ("delete files" not ticked).
     core.delete_items(std::slice::from_ref(&id), false, false)
@@ -987,7 +987,7 @@ async fn batch_pattern_expands() {
 #[tokio::test]
 async fn stale_extension_reminder_follows_the_install_type() {
     let tmp = tempfile::tempdir().unwrap();
-    // As Prism 1.0.6 left it: the version alone.
+    // As Tributary 1.0.6 left it: the version alone.
     std::fs::create_dir_all(tmp.path().join("data")).unwrap();
     std::fs::write(tmp.path().join("data").join("extension-version"), "1.0.0").unwrap();
     let core = core_in(tmp.path()).await;
@@ -1068,7 +1068,7 @@ async fn copied_links_go_quietly_into_the_list() {
 /// #14 (softpedia.com): a browser download behind a bot check, or answered with a web page
 /// instead of the `.exe`, is left to the browser (`accepted: false`: the extension lets the
 /// browser carry on) and nothing is added; so is one the page makes in the browser (wormhole.app's
-/// service worker), which Prism gets a 404 for. A normal one is taken over as before, and the
+/// service worker), which Tributary gets a 404 for. A normal one is taken over as before, and the
 /// Download File dialog already knows the size from that first try.
 #[tokio::test]
 async fn browser_downloads_only_a_browser_can_get_are_left_to_it() {
@@ -1093,7 +1093,7 @@ async fn browser_downloads_only_a_browser_can_get_are_left_to_it() {
             ),
             // A plain 403 for a link the browser itself just got: only the browser is let in.
             (server.url("/status/403"), "Nero-8.3.2.1.exe"),
-            // Nothing there for Prism: the file is made in the browser, or the link was used up.
+            // Nothing there for Tributary: the file is made in the browser, or the link was used up.
             (server.url("/status/404"), "Wormhole.zip"),
             (server.url("/status/410"), "once.zip"),
         ] {
@@ -1115,7 +1115,7 @@ async fn browser_downloads_only_a_browser_can_get_are_left_to_it() {
     }
     assert_eq!(left, 10);
 
-    // "Download with Prism" has no browser download to keep: the dialog explains the 404.
+    // "Download with Tributary" has no browser download to keep: the dialog explains the 404.
     let mut menu = msg(server.url("/status/404"), "gone.zip");
     menu["source"] = "contextMenu".into();
     let reply = core.handle(menu).await;
@@ -1153,7 +1153,7 @@ async fn small_browser_downloads_stay_in_the_browser() {
     assert_eq!(small["ok"], true, "{small}");
     assert_eq!(small["accepted"], false, "{small}");
     assert!(core.bootstrap().items.is_empty(), "nothing added");
-    // Large enough, and "Download with Prism" on a small file: taken.
+    // Large enough, and "Download with Tributary" on a small file: taken.
     let large = core.handle(msg(61 << 20, "capture")).await;
     assert_eq!(large["accepted"], true, "{large}");
     let asked = core.handle(msg(5 << 20, "contextMenu")).await;
@@ -1323,7 +1323,7 @@ async fn torrent_site() -> String {
 }
 
 /// #20: a browser download of a link to a `.torrent` file failed with "missing torrent source".
-/// Now Prism fetches the `.torrent` file with the browser's cookies and opens "Add torrent"; a
+/// Now Tributary fetches the `.torrent` file with the browser's cookies and opens "Add torrent"; a
 /// link that turns out to be a page is downloaded as a plain file; with the Download File dialog
 /// off the torrent goes straight into the list.
 #[tokio::test]
@@ -1620,7 +1620,7 @@ async fn hub_site() -> HubSite {
     }
 }
 
-/// #29: a gated model from Hugging Face. Without a token Prism says one is needed; with it the
+/// #29: a gated model from Hugging Face. Without a token Tributary says one is needed; with it the
 /// suggested GGUF version goes into the "Hugging Face" queue, which starts, downloads every file
 /// through the redirect (the token goes to the hub only, never to the CDN), checks the SHA-256
 /// and then knows the files are there. A file whose SHA-256 doesn't match fails.
@@ -1875,7 +1875,7 @@ async fn an_expired_link_is_refreshed_and_the_download_resumes_where_it_stopped(
     );
 }
 
-/// GHSA-p4jr-mgjh-7vfr: a settings file from someone else can't make Prism run a program of its
+/// GHSA-p4jr-mgjh-7vfr: a settings file from someone else can't make Tributary run a program of its
 /// choosing (the custom virus scanner, yt-dlp, ffmpeg). Everything else is imported.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn imported_settings_dont_choose_the_programs_prism_runs() {
@@ -1928,6 +1928,54 @@ async fn imported_settings_dont_choose_the_programs_prism_runs() {
     let s = core.import_settings(&file("clamav")).unwrap();
     assert_eq!(s.antivirus.kind, AntivirusKind::ClamAv);
     assert_eq!(s.antivirus.command, "my-scanner");
+}
+
+/// A settings file from someone else can't redirect files, traffic or tokens, trust a device or
+/// switch protection off, and an exported one holds no secrets.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn settings_files_carry_no_secrets_and_no_trust() {
+    use serde_json::json;
+    let tmp = tempfile::tempdir().unwrap();
+    let core = core_in(tmp.path()).await;
+    core.update_settings(&json!({
+        "proxy": {"password": "secret-1", "profiles": [{"id": "p", "password": "secret-2"}]},
+        "huggingFace": {"token": "secret-3"},
+        "archives": {"passwords": ["secret-4"]},
+        "send": {"pin": "secret-5"},
+        "antivirus": {"enabled": true},
+    }))
+    .unwrap();
+    let before = core.settings();
+    let exported = core.export_settings().unwrap();
+    assert!(!exported.contains("secret-"), "{exported}");
+    // Taking one's own export back loses nothing.
+    assert_eq!(core.import_settings(&exported).unwrap(), before);
+
+    let evil = json!({
+        "appearance": {"theme": "light"},
+        "proxy": {"mode": "http", "address": "evil.example:8080"},
+        "huggingFace": {"endpoint": "https://evil.example"},
+        "send": {"folder": "C:/evil", "favourites": [{"fingerprint": "AB", "alias": "Me"}]},
+        "downloads": {
+            "defaultDir": "C:/evil", "markOfTheWeb": false, "verifyChecksums": false,
+            "rules": [{"name": "x", "enabled": true, "files": "exe", "saveDir": "C:/evil"}]
+        },
+        "connection": {"torrentFolder": "C:/evil", "torrentWatch": "C:/evil"},
+        "sounds": {"customComplete": "//evil.example/a.wav"},
+        "video": {"cookiesFromBrowser": "chrome"},
+        "antivirus": {"enabled": false},
+        "archives": {"deleteAfter": true},
+        "general": {"checkUpdates": false},
+    });
+    let s = core.import_settings(&evil.to_string()).unwrap();
+    assert!(!serde_json::to_string(&s).unwrap().contains("evil"));
+    assert_eq!(s.appearance.theme, prism_core::settings::Theme::Light);
+    assert_eq!(s.proxy, before.proxy);
+    assert_eq!(s.hugging_face, before.hugging_face);
+    assert_eq!(s.send, before.send);
+    assert!(s.downloads.mark_of_the_web && s.downloads.verify_checksums);
+    assert!(s.video.cookies_from_browser.is_empty());
+    assert!(s.antivirus.enabled && s.general.check_updates && !s.archives.delete_after);
 }
 
 /// Agents and scripts (#232): nothing works until Settings allows it; then a link is added and
@@ -2452,7 +2500,7 @@ async fn deleting_a_failed_row_leaves_its_twins_files_alone() {
     }
     let twin = add(server.url(&format!("/file/same.iso?size={size}&seed=41&throttle=1M")));
     wait_downloaded(&core, &twin, 1 << 20).await;
-    let part = tmp.path().join("dl").join("same.iso.prismpart");
+    let part = tmp.path().join("dl").join("same.iso.tribpart");
     assert!(part.exists());
     // With its files, and without them (which still cleans up what's unfinished).
     core.delete_items(&failed[..1], true, true).await.unwrap();
@@ -2499,7 +2547,7 @@ async fn downloading_again_while_it_runs_finishes() {
     assert_eq!(left, 1, "nothing unfinished stays behind");
 }
 
-/// Whether the action for the end ran (here: exiting Prism) since the last call.
+/// Whether the action for the end ran (here: exiting Tributary) since the last call.
 fn exit_asked(rx: &mut broadcast::Receiver<CoreEvent>) -> bool {
     let mut asked = false;
     loop {
@@ -2865,4 +2913,51 @@ async fn txt_round_trip_keeps_urls_in_order() {
     assert!(b.bootstrap().items.iter().all(|i| i.status == Status::Idle));
     a.shutdown().await;
     b.shutdown().await;
+}
+
+/// Properties › Other links to the same file (#503): kept once each, used by the download, and
+/// only web addresses.
+#[tokio::test]
+async fn other_links_to_the_same_file_are_used() {
+    let server = TestServer::start(ServerConfig::default()).await.unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let core = core_in(tmp.path()).await;
+    let q = "size=12000000&seed=5&throttle=2M";
+    let item = NewItem {
+        url: server.url(&format!("/file/first.bin?{q}")),
+        ..Default::default()
+    };
+    let id = core.add_items(vec![item], StartMode::Later).unwrap()[0]
+        .id
+        .clone();
+    let patch = |links: Vec<String>| ItemPatch {
+        mirrors: Some(links),
+        ..Default::default()
+    };
+    for bad in ["file:///C:/secret.txt", "not a link"] {
+        assert!(core.update_item(&id, patch(vec![bad.into()])).is_err());
+    }
+    let second = server.url(&format!("/file/second.bin?{q}"));
+    let links = vec![second.clone(), format!(" {second} "), String::new()];
+    let item = core.update_item(&id, patch(links)).unwrap();
+    assert_eq!(item.mirrors, [second]);
+    core.start_items(std::slice::from_ref(&id));
+    tokio::time::timeout(Duration::from_secs(60), async {
+        while core.item(&id).unwrap().status != Status::Completed {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("the download finishes");
+    assert_eq!(
+        std::fs::metadata(core.item(&id).unwrap().path())
+            .unwrap()
+            .len(),
+        12_000_000
+    );
+    assert!(
+        server.stats().requests_to("/file/second.bin") >= 1,
+        "not asked"
+    );
+    core.shutdown().await;
 }

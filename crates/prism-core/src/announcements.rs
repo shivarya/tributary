@@ -1,4 +1,4 @@
-//! Announcements: short notes from Prism's authors (a new community, a survey, a heads-up),
+//! Announcements: short notes from Tributary's authors (a new community, a survey, a heads-up),
 //! shown in the app now and then. They come from one small JSON file on GitHub, asked for
 //! 15 seconds after start and every 6 hours after; the request is all that leaves the computer.
 //! Settings › General turns them off.
@@ -12,10 +12,10 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-/// Where the announcements live. `PRISM_ANNOUNCEMENTS_URL` points elsewhere (an `https://`
+/// Where the announcements live. `TRIBUTARY_ANNOUNCEMENTS_URL` points elsewhere (an `https://`
 /// address or a local file) to try one before it's published.
 pub const FEED_URL: &str =
-    "https://raw.githubusercontent.com/FortoGraphy/prism-updates/main/announcements.json";
+    "https://raw.githubusercontent.com/shivarya/tributary/main/announcements.json";
 
 /// A feed bigger than this is not read.
 const MAX_BYTES: usize = 512 * 1024;
@@ -62,9 +62,9 @@ fn save_cache(dir: &Path, cache: &Cache) {
     }
 }
 
-/// The feed's address: the published one, or the one `PRISM_ANNOUNCEMENTS_URL` names.
+/// The feed's address: the published one, or the one `TRIBUTARY_ANNOUNCEMENTS_URL` names.
 pub fn feed_url() -> String {
-    std::env::var("PRISM_ANNOUNCEMENTS_URL")
+    std::env::var("TRIBUTARY_ANNOUNCEMENTS_URL")
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
@@ -102,7 +102,7 @@ async fn fetch(core: &Core, url: &str, etag: Option<&str>) -> anyhow::Result<Fet
         return Ok(Fetched::New(serde_json::from_slice(&bytes)?, None));
     }
     let mut builder = reqwest::Client::builder()
-        .user_agent(format!("Prism/{}", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!("Tributary/{}", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(8))
         .timeout(Duration::from_secs(15));
     if let Some(proxy) = core.proxy_url_for(url) {

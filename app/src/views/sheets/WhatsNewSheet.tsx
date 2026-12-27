@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../../design/icons";
 import { patchSettings } from "../../lib/actions";
 import { api } from "../../lib/api";
 import { getLanguage, t, tk } from "../../lib/i18n";
-import { openUrl, REPO_URL } from "../../lib/links";
+import { IN_STORES, openUrl, REPO_URL } from "../../lib/links";
 import { openSend, openTools } from "../../lib/tools";
 import { useApp } from "../../lib/store";
 import { useUi } from "../../lib/ui";
@@ -23,168 +23,30 @@ type Change = {
 };
 
 /**
- * What this version brings (shown once after an update, and from About Prism), then what the
+ * What this version brings (shown once after an update, and from About Tributary), then what the
  * version before brought, for people updating from older ones. Titles and bodies are translated
  * where they're shown; `since` is the version that brought it; `credit` is the contributor's handle.
  */
 const CHANGES: Change[] = [
   {
-    since: "1.4.4",
-    icon: "power",
-    title: tk("Sleep or shut down at the end"),
-    body: tk("Click the number of active downloads at the bottom: pick what happens when everything finishes, and how many run at once."),
-  },
-  {
-    since: "1.4.4",
-    icon: "video",
-    title: tk("TS and MKV saved as MP4"),
-    body: tk("Finished videos become MP4 without losing quality. Turn it on in Settings › Video & streams."),
-    credit: "Manaswint",
-  },
-  {
-    since: "1.4.4",
-    icon: "torrent",
-    title: tk("Torrents straight into your folder"),
-    body: tk("Turn off their own folders in Settings › Connection."),
-  },
-  {
-    since: "1.4.4",
-    icon: "proxy",
-    title: tk("A proxy just for some sites"),
-    body: tk("List them in Settings › Proxy; everything else connects directly."),
-  },
-  {
-    since: "1.4.4",
-    icon: "finished",
-    title: tk("A tidier list"),
-    body: tk("Finished downloads can leave the list right away, in Settings › General."),
-  },
-  {
-    since: "1.4.3",
-    icon: "torrent",
-    title: tk("More for torrents"),
-    body: tk("A folder of their own, a watched folder, and a port of your choice, in Settings › Connection."),
-  },
-  {
-    since: "1.4.3",
-    icon: "music",
-    title: tk("Better sound from sites"),
-    body: tk("Music is made from the best sound a site has, and you pick the language of dubbed videos."),
-  },
-  {
-    since: "1.4.3",
-    icon: "subtitle",
-    title: tk("Subtitles on their own"),
-    body: tk("Download just a video's subtitles, under More options in the video window."),
-  },
-  {
-    since: "1.4.3",
-    icon: "link",
-    title: tk("Paste links into the list"),
-    body: tk("Copy links and paste them into the list: one opens Add URL, several open together."),
-  },
-  {
-    since: "1.4.3",
-    icon: "send",
-    title: tk("A sign when Prism Send is done"),
-    body: tk("Prism plays a sound when a transfer ends, and shows a notification when its window isn't in front."),
-    action: "send",
-  },
-  {
-    since: "1.4.3",
-    icon: "globe",
-    title: tk("Two new languages"),
-    body: tk("Prism speaks Polish and Traditional Chinese."),
-    action: "language",
-    credit: "jason7773",
-  },
-  // 1.4.2
-  {
-    since: "1.4.2",
-    icon: "torrent",
-    title: tk("Torrents added together"),
-    body: tk("Adding several at once no longer mixes up their files, and files you left out stay left out."),
-  },
-  {
-    since: "1.4.2",
-    icon: "shield",
-    title: tk("Finished files stay safe"),
-    body: tk("A download could fail at 100% when another one had the same file name. Prism now keeps them apart."),
-  },
-  {
-    since: "1.4.2",
-    icon: "queue",
-    title: tk("Easier queues"),
-    body: tk("Make a new queue from a download's menu, drag its downloads into order, and sort them in Scheduler."),
-    credit: "EbiDevSharp",
-  },
-  {
-    since: "1.4.2",
-    icon: "batch",
-    title: tk("Sizes in lists of links"),
-    body: tk("Prism asks how big each file is before you download, and the taskbar shows a download's progress."),
-  },
-  {
-    since: "1.4.2",
-    icon: "sound",
-    title: tk("A sound for new downloads"),
-    body: tk("Turn it on in Settings › Notifications & sounds. Sounds now also play while Prism is in the tray."),
-    action: "sounds",
-  },
-  // 1.4.1
-  {
-    since: "1.4.1",
-    icon: "bolt",
-    title: tk("Faster from slow-starting servers"),
-    body: tk("Downloads from Real-Debrid and similar hosts speed up as they go, instead of staying slow."),
-    credit: "moey88",
-  },
-  {
-    since: "1.4.1",
-    icon: "maximize",
-    title: tk("Windows that stand out"),
-    body: tk("They have an edge and a shadow, and they grow with Windows' own text size, so nothing is cut off."),
-  },
-  {
-    since: "1.4.1",
-    icon: "check",
-    title: tk("Nothing lost when Prism closes"),
-    body: tk("Running downloads are saved also when you log out, shut down or the system closes Prism."),
-  },
-  {
-    since: "1.4.1",
-    icon: "star",
-    title: tk("Prism on Discord"),
-    body: tk("Questions, ideas and news. The link is below About Prism in Settings."),
-  },
-  // 1.4.0
-  {
-    since: "1.4.0",
-    icon: "send",
-    title: tk("Prism Send (beta)"),
-    body: tk("Send files, folders and text to phones and computers on the same Wi-Fi, straight from your downloads. Send faster with Prism."),
-    action: "send",
-  },
-  {
-    since: "1.4.0",
-    icon: "settings",
-    title: tk("Setup guide"),
-    body: tk("Settings › General walks you through the look, the layout, downloads and windows, and saves it all at the end."),
-    action: "guide",
-  },
-  {
-    since: "1.4.0",
-    icon: "file-archive",
-    title: tk("Archives unpack themselves"),
-    body: tk("ZIP, 7z, RAR and tar files can be extracted when they finish, with your saved passwords."),
+    since: "1.5.0",
+    icon: "filter",
+    title: tk("Download rules"),
+    body: tk("New downloads that match a rule get its folder, category and queue. The first match wins, and what you pick in the Download file window wins over the rules."),
+    credit: "limburatorul",
     action: "downloads",
   },
   {
-    since: "1.4.0",
-    icon: "puzzle",
-    title: tk("Browser extension 1.4.0"),
-    body: tk("Magnet links, hold a key to send a download to Prism, a video button you can move, Kick and Douyin, and no double downloads in Firefox."),
-    credit: "limburatorul, EbiDevSharp, JlassiRafet, tousifnehal",
+    since: "1.5.0",
+    icon: "list",
+    title: tk("Column filters"),
+    body: tk("Show a filter button on each column header in the download list"),
+  },
+  {
+    since: "1.5.0",
+    icon: "batch",
+    title: tk("Groups"),
+    body: tk("Group similar downloads"),
   },
 ];
 
@@ -214,18 +76,17 @@ export function WhatsNewSheet() {
       <header className="whatsnew__head">
         <BrandTile size={52} />
         <div>
-          <h2>{t("Prism {version} is here", { version })}</h2>
-          <p className="text-secondary">{t("Sleep at the end, TS and MKV as MP4, torrents without a folder and a tidier list.")}</p>
+          <h2>{t("Tributary {version} is here", { version })}</h2>
         </div>
       </header>
 
-      <section className="whatsnew__store card">
+      {IN_STORES && <section className="whatsnew__store card">
         <div className="whatsnew__storehead">
           <Icon name="puzzle" size={18} className="text-accent" />
           <div>
-            <b>{t("Add Prism to your browser in one click")}</b>
+            <b>{t("Add Tributary to your browser in one click")}</b>
             <div className="t-small text-secondary">
-              {t("From the Chrome Web Store, for Chrome, Edge, Brave, Opera, Vivaldi and Helium. It updates by itself, so there's nothing to reload after a Prism update.")}
+              {t("From the Chrome Web Store, for Chrome, Edge, Brave, Opera, Vivaldi and Helium. It updates by itself, so there's nothing to reload after a Tributary update.")}
             </div>
           </div>
         </div>
@@ -235,13 +96,13 @@ export function WhatsNewSheet() {
               <Icon name="check" size={16} strokeWidth={2.4} />
             </span>
             <div>
-              <b>{t("You're all set.")}</b> {t("Your browser runs Prism from the Chrome Web Store.")}
+              <b>{t("You're all set.")}</b> {t("Your browser runs Tributary from the Chrome Web Store.")}
             </div>
           </div>
         ) : (
           <BrowserConnect status={status} connected={connected} />
         )}
-      </section>
+      </section>}
 
       <ChangeList changes={shown()} />
       <p className="whatsnew__older t-small text-secondary">
@@ -253,7 +114,7 @@ export function WhatsNewSheet() {
       <p className="whatsnew__star t-small text-secondary">
         <Icon name="star" size={14} className="text-accent" />
         <span>
-          {t("Enjoying Prism? A star on GitHub helps more people find it.")}{" "}
+          {t("Enjoying Tributary? A star on GitHub helps more people find it.")}{" "}
           <button type="button" className="linkbtn" onClick={() => void openUrl(REPO_URL)}>
             {t("Star on GitHub")}
           </button>
@@ -336,7 +197,7 @@ function ChangeList({ changes }: { changes: Change[] }) {
 }
 
 /**
- * Opens "What's new" once after Prism was updated, when the main window is on screen (not while
+ * Opens "What's new" once after Tributary was updated, when the main window is on screen (not while
  * it starts hidden in the tray). A fresh install shows the onboarding instead and only records
  * the version.
  */

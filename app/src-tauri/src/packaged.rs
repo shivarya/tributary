@@ -1,7 +1,7 @@
 //! Microsoft Store installs (MSIX). Windows gives a packaged app an identity, and three things
 //! work differently for it:
 //!
-//! * the Store updates the app, so Prism's own updater stays off;
+//! * the Store updates the app, so Tributary's own updater stays off;
 //! * "Launch at startup" is the manifest's startup task (`PrismStartup`): a packaged app's
 //!   writes to the `Run` registry key would only be visible to itself;
 //! * browsers start the native host through its app execution alias, a path that stays the
@@ -92,8 +92,8 @@ fn redirected(path: &Path, roaming: &Path, local_cache: &Path) -> Option<PathBuf
     Some(local_cache.join("Roaming").join(rest))
 }
 
-/// The data folder as File Explorer sees it. A packaged app's own files under `%APPDATA%\Prism`
-/// are kept in the package's `LocalCache\Roaming\Prism`, so that is the folder to show and
+/// The data folder as File Explorer sees it. A packaged app's own files under `%APPDATA%\Tributary`
+/// are kept in the package's `LocalCache\Roaming\Tributary`, so that is the folder to show and
 /// open. Unchanged outside a package, or when that folder isn't there.
 pub fn shown_data_dir(dir: &Path) -> PathBuf {
     let roaming = std::env::var_os("APPDATA").map(PathBuf::from);
@@ -112,7 +112,7 @@ pub fn host_alias() -> Option<PathBuf> {
     let alias = PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
         .join("Microsoft")
         .join("WindowsApps")
-        .join("prism-native-host.exe");
+        .join("tributary-native-host.exe");
     // An alias is a reparse point that can't be followed like a file, so `exists()` is false.
     std::fs::symlink_metadata(&alias).is_ok().then_some(alias)
 }
@@ -215,17 +215,17 @@ mod tests {
         let roaming = Path::new(r"C:\Users\u\AppData\Roaming");
         let cache = Path::new(r"C:\Users\u\AppData\Local\Packages\P_x\LocalCache");
         assert_eq!(
-            redirected(&roaming.join("Prism"), roaming, cache),
-            Some(cache.join("Roaming").join("Prism"))
+            redirected(&roaming.join("Tributary"), roaming, cache),
+            Some(cache.join("Roaming").join("Tributary"))
         );
-        assert_eq!(redirected(Path::new(r"D:\Prism"), roaming, cache), None);
+        assert_eq!(redirected(Path::new(r"D:\Tributary"), roaming, cache), None);
     }
 
     #[test]
     fn outside_a_package_nothing_moves() {
         assert!(!is_packaged());
         assert!(native_messaging_dir().is_none());
-        let dir = Path::new(r"C:\Users\u\AppData\Roaming\Prism");
+        let dir = Path::new(r"C:\Users\u\AppData\Roaming\Tributary");
         assert_eq!(shown_data_dir(dir), dir);
     }
 }

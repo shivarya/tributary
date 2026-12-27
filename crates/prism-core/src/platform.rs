@@ -29,7 +29,7 @@ pub enum PowerAction {
 }
 
 /// Free bytes on the volume containing `path` (walks up to an existing ancestor).
-/// The Linux desktop session as GTK and WebKit see it: whether Prism's windows draw through
+/// The Linux desktop session as GTK and WebKit see it: whether Tributary's windows draw through
 /// Wayland or X11, the desktop, and the WebKit renderer variables a user set (#36, #44: empty
 /// windows depended on them). For the log and the diagnostics zip; `None` on other systems.
 /// Only names of sessions and desktops, nothing personal.
@@ -124,7 +124,7 @@ mod imp {
                     "/t",
                     "60",
                     "/c",
-                    "Prism finished all downloads. Run 'shutdown /a' to cancel.",
+                    "Tributary finished all downloads. Run 'shutdown /a' to cancel.",
                 ],
             ),
             PowerAction::Sleep => suspend(false),
@@ -207,13 +207,13 @@ mod imp {
         let mut guard = INHIBITOR.lock().unwrap_or_else(|e| e.into_inner());
         match (on, guard.is_some()) {
             (true, false) => {
-                // The lock is held by `tail --pid`, which ends with Prism: a crashed or killed
-                // Prism doesn't leave the computer unable to sleep (`sleep infinity` did).
+                // The lock is held by `tail --pid`, which ends with Tributary: a crashed or killed
+                // Tributary doesn't leave the computer unable to sleep (`sleep infinity` did).
                 let pid = std::process::id().to_string();
                 let mut cmd = Command::new("systemd-inhibit");
                 cmd.args([
                     "--what=sleep",
-                    "--who=Prism",
+                    "--who=Tributary",
                     "--why=Downloads in progress",
                     "tail",
                     "--pid",
@@ -230,7 +230,7 @@ mod imp {
             (false, true) => {
                 if let Some(mut child) = guard.take() {
                     // Ending `tail` ends systemd-inhibit and its lock; killing only
-                    // systemd-inhibit would leave `tail` running until Prism quits.
+                    // systemd-inhibit would leave `tail` running until Tributary quits.
                     let _ = Command::new("pkill")
                         .args(["-P", &child.id().to_string()])
                         .stdout(std::process::Stdio::null())
@@ -271,7 +271,7 @@ mod imp {
     pub fn set_keep_awake(on: bool) {
         let mut guard = CAFFEINATE.lock().unwrap_or_else(|e| e.into_inner());
         match (on, guard.is_some()) {
-            // `-w`: caffeinate ends with Prism, so a crashed Prism doesn't keep the Mac awake.
+            // `-w`: caffeinate ends with Tributary, so a crashed Tributary doesn't keep the Mac awake.
             (true, false) => {
                 *guard = Command::new("caffeinate")
                     .args(["-i", "-w", &std::process::id().to_string()])
