@@ -78,8 +78,8 @@ npm run build:sidecar
 npx tauri build --bundles nsis
 ```
 
-It takes about 15 minutes and 10 GB of disk space. The installer is then in
-`target\release\bundle\nsis`. For Linux and development see [BUILD.md](BUILD.md), for macOS
+It takes about 15 minutes and 3 GB of disk space, not counting those tools. The installer is then in
+`target\release\bundle\nsis` in the `tributary` folder. For Linux and development see [BUILD.md](BUILD.md), for macOS
 [docs/BUILD_MACOS.md](docs/BUILD_MACOS.md).
 
 ## Connect your browser
