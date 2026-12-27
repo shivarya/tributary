@@ -1812,8 +1812,15 @@ async fn an_expired_link_is_refreshed_and_the_download_resumes_where_it_stopped(
     let paused = wait_paused(&core, id).await;
     tokio::time::sleep(Duration::from_millis(1600)).await;
 
-    // Resuming tells the user the link expired, and keeps what was downloaded.
+    // Resuming tells the user the link expired, and keeps what was downloaded. (The event comes
+    // after the status: read here, it isn't taken for a failure of the refreshed link below.)
+    let mut rx = core.subscribe();
     core.start_items(std::slice::from_ref(id));
+    wait_event(&mut rx, 30, |ev| match ev {
+        CoreEvent::Failed(item) if item.id == *id => Some(()),
+        _ => None,
+    })
+    .await;
     let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
     let failed = loop {
         let d = core.item_details(id).unwrap();
@@ -1851,7 +1858,6 @@ async fn an_expired_link_is_refreshed_and_the_download_resumes_where_it_stopped(
         },
     )
     .unwrap();
-    let mut rx = core.subscribe();
     core.start_items(std::slice::from_ref(id));
     let path = wait_completed(&mut rx, id).await;
     assert_eq!(sha256_file(&path), expected_sha256(70, size));
