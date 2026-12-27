@@ -45,3 +45,51 @@ async fn only_the_proxy_is_called() {
     }
     engine.shutdown().await;
 }
+
+/// The proxy looks up the trackers' names: asked here, the user's DNS server and internet provider
+/// would learn which trackers they use.
+#[tokio::test]
+async fn the_proxy_looks_up_tracker_names() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let engine = TorrentEngine::start(
+        &dir.path().join("state"),
+        dir.path().join("out"),
+        &|_: &str| true,
+        Some(format!("socks5://{}", proxy.local_addr().unwrap())),
+        0,
+    )
+    .await
+    .unwrap();
+    // A name that exists nowhere: only a proxy that is given the name can be asked for it.
+    let magnet = TorrentSource::Url(
+        "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\
+         &tr=http%3A%2F%2Ftracker.invalid%2Fannounce"
+            .into(),
+    );
+    let asked = async {
+        let (mut call, _) = proxy.accept().await.unwrap();
+        // The greeting (version, number of methods, methods), answered with "no password".
+        let mut head = [0u8; 2];
+        call.read_exact(&mut head).await.unwrap();
+        let mut methods = vec![0u8; head[1].into()];
+        call.read_exact(&mut methods).await.unwrap();
+        call.write_all(&[5, 0]).await.unwrap();
+        // The request: version, connect, reserved, address type (3 = a name), its length, the name.
+        let mut request = [0u8; 5];
+        call.read_exact(&mut request).await.unwrap();
+        assert_eq!(request[3], 3, "the name was looked up outside the proxy");
+        let mut name = vec![0u8; request[4].into()];
+        call.read_exact(&mut name).await.unwrap();
+        String::from_utf8(name).unwrap()
+    };
+    tokio::select! {
+        _ = engine.inspect(&magnet) => panic!("the magnet can't be resolved"),
+        name = timeout(Duration::from_secs(10), asked) => {
+            assert_eq!(name.expect("the proxy was never asked for the tracker"), "tracker.invalid");
+        }
+    }
+    engine.shutdown().await;
+}

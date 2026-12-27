@@ -363,16 +363,16 @@ pub(crate) fn explicit_proxy_url(s: &Settings, url: &Url) -> Option<String> {
 }
 
 /// The proxy for the torrent session's connections to peers (#363): a SOCKS5 proxy when
-/// Settings › Proxy says so, as the `socks5://` URL librqbit takes.
+/// Settings › Proxy says so, as a `socks5h://` URL: the proxy looks up the trackers' names too.
 pub(crate) fn torrent_proxy_url(s: &Settings) -> Option<String> {
     if !s.proxy.torrents || !matches!(proxy_config(s), ProxyConfig::Socks5 { .. }) {
         return None;
     }
     let mut url = Url::parse(&proxy_url(s)?).ok()?;
-    if url.scheme() == "socks5h" {
-        url.set_scheme("socks5").ok()?;
+    if url.scheme() == "socks5" {
+        url.set_scheme("socks5h").ok()?;
     }
-    (url.scheme() == "socks5" && url.host_str().is_some() && url.port().is_some())
+    (url.scheme() == "socks5h" && url.host_str().is_some() && url.port().is_some())
         .then(|| url.to_string())
 }
 
@@ -2613,7 +2613,7 @@ mod tests {
         assert_eq!(explicit_proxy_url(&s, &url), None);
     }
 
-    /// #363: the torrent session uses a SOCKS5 proxy only when asked, as `socks5://`.
+    /// #363: the torrent session uses a SOCKS5 proxy only when asked, as `socks5h://`.
     #[test]
     fn torrent_proxy_only_socks5_and_only_when_asked() {
         let mut s = Settings::default();
@@ -2623,13 +2623,13 @@ mod tests {
         s.proxy.torrents = true;
         assert_eq!(
             torrent_proxy_url(&s).as_deref(),
-            Some("socks5://proxy.example:1080")
+            Some("socks5h://proxy.example:1080")
         );
         s.proxy.username = "user".into();
         s.proxy.password = "secret".into();
         assert_eq!(
             torrent_proxy_url(&s).as_deref(),
-            Some("socks5://user:secret@proxy.example:1080")
+            Some("socks5h://user:secret@proxy.example:1080")
         );
         // No port: nothing librqbit could connect to.
         s.proxy.address = "proxy.example".into();

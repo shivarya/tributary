@@ -221,7 +221,7 @@ impl TorrentEngine {
     /// opens its files and creates the ones that were deleted, full size (#82).
     ///
     /// `proxy` (`socks5://[user:password@]host:port`) carries the connections to peers and the
-    /// HTTP trackers' requests (#363). A session that won't start with it doesn't start: without
+    /// HTTP trackers' requests (#363), and looks up the trackers' names. A session that won't start with it doesn't start: without
     /// the proxy, everyone in the swarm would see the address it is there to hide.
     ///
     /// `port`: where peers call, for a port opened in the router or by a VPN; 0 = Tributary's own.
@@ -234,6 +234,12 @@ impl TorrentEngine {
     ) -> Result<Self> {
         std::fs::create_dir_all(state_dir).context("create torrent state dir")?;
         prepare_saved(state_dir, keep);
+        // `socks5h`: the proxy looks up names too. With `socks5` they were asked for here, and the
+        // user's DNS server and internet provider learned which trackers they use.
+        let proxy = proxy.map(|url| match url.strip_prefix("socks5://") {
+            Some(rest) => format!("socks5h://{rest}"),
+            None => url,
+        });
         let proxied = proxy.is_some();
         let started = Self::start_with(state_dir, default_output, proxy, port).await;
         if proxied {

@@ -28,7 +28,8 @@ based on Prism 1.4.4. The notes of the Prism versions it builds on follow below.
 * Receiving files: connections per device and their waiting time are limited, and impossible file
   sizes are handled.
 * Torrents behind a SOCKS5 proxy show only its address. Until now peer search (DHT), UDP trackers,
-  local discovery and the open port went around it, and a proxy that couldn't be used was skipped.
+  local discovery, the open port and the lookup of tracker names went around it, and a proxy that
+  couldn't be used was skipped.
 * Updated dependencies with known vulnerabilities, among them SQLite, rustls-webpki, serde_json,
   url and Vite.
 * Other links to a file never get the cookies or passwords of the download's own site.
