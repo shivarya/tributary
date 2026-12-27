@@ -6,7 +6,7 @@ macOS has its own guide: [`docs/BUILD_MACOS.md`](docs/BUILD_MACOS.md).
 
 | Tool | Version | Notes |
 |---|---|---|
-| Rust | stable ≥ 1.88 (tested 1.99) | `rustup default stable` |
+| Rust | stable ≥ 1.89 (tested 1.99) | `rustup default stable` |
 | Node.js | 24 LTS (npm 11) | builds the UI and the extension |
 | Windows | Visual Studio 2022 Build Tools with "Desktop development with C++", Windows 10/11 SDK | WebView2 runtime is preinstalled on Windows 10/11 |
 | Linux (Debian/Ubuntu 22.04+) | `sudo apt install build-essential curl wget file libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf rpm` | `rpm` only needed to build .rpm |
@@ -15,7 +15,8 @@ macOS has its own guide: [`docs/BUILD_MACOS.md`](docs/BUILD_MACOS.md).
 ## One-time setup
 
 ```bash
-git clone <repo> tributary && cd tributary
+git clone https://github.com/shivarya/tributary
+cd tributary
 npm ci --prefix app
 npm ci --prefix extension
 ```
@@ -71,7 +72,7 @@ The Linux bundles were produced from WSL2 Ubuntu 22.04:
 ```bash
 wsl -d Ubuntu-22.04
 # inside WSL, on a Linux filesystem path (not /mnt/c, which is very slow):
-git clone /mnt/c/path/to/prism ~/prism && cd ~/prism
+git clone https://github.com/shivarya/tributary ~/tributary && cd ~/tributary
 curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y
 # Node 24 via nvm or NodeSource, then the apt packages above
 npm ci --prefix app && npm ci --prefix extension

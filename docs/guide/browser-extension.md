@@ -1,6 +1,6 @@
 # Installing the Tributary browser extension
 
-The extension is what makes Tributary feel like magic in the browser:
+With the extension, Tributary takes over downloads in your browser:
 
 * clicking a download link opens Tributary's **Download File** window instead of the browser's
   download bar (hold **Alt** while clicking to let the browser handle it),
@@ -58,7 +58,7 @@ grab downloads before Tributary sees them.
 | Symptom | Fix |
 |---|---|
 | Popup says **Not connected** / *Tributary isn't reachable* | Start Tributary (it lives in the tray), then click **Retry** in the popup. Still failing → Tributary → Settings → Browser integration → **Repair**, then restart the browser. |
-| *Failed to start native messaging host* (Windows) while Tributary runs and Browser integration is green | The browser couldn't start Tributary's helper. Update Tributary: since 1.2.6 the helper no longer needs the Visual C++ Redistributable. Still failing → Windows lacks the `ComSpec` variable, which Chrome needs to start any helper: run `setx ComSpec "%SystemRoot%\system32\cmd.exe"` in a terminal, then quit the browser completely and start it again. Chrome started with `--enable-logging --v=1` writes the reason to its log (search for `launch_context_win`). |
+| *Failed to start native messaging host* (Windows) while Tributary runs and Browser integration is green | The browser couldn't start Tributary's helper. Windows may lack the `ComSpec` variable, which Chrome needs to start any helper: run `setx ComSpec "%SystemRoot%\system32\cmd.exe"` in a terminal, then quit the browser completely and start it again. Chrome started with `--enable-logging --v=1` writes the reason to its log (search for `launch_context_win`). |
 | Downloads still go to the browser | Make sure *Capture downloads* is on in the popup; check the file type is in Settings → File types (e.g. images are not captured by default); `blob:` downloads (some web apps) can't be handed over. |
 | No **Download video** button | Hover the video; check *Show video button* in the extension options; reload the page after installing. |
 | "Extension ID" mismatch in Browser integration | You loaded a modified copy. Load the folder Tributary shows; its ID is `aaofnbphacmpkokjnmdmkodggbgnibnp`. |

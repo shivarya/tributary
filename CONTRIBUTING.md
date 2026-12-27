@@ -8,7 +8,7 @@ welcome.
 * ⭐ Star the repo and tell people about it — it genuinely helps.
 * 🐞 [Report bugs](https://github.com/shivarya/tributary/issues/new/choose) —
   Settings → Advanced → **Export diagnostics** gives us logs without anything private.
-* 💡 Suggest features in [Discussions](https://github.com/shivarya/tributary/discussions).
+* 💡 [Suggest features](https://github.com/shivarya/tributary/issues/new/choose).
 * 🧑‍💻 Send a pull request (see below).
 
 ## Development setup
